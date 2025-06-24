@@ -1,61 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <!-- Ganti dengan URL logo yang sudah kalian buat dan upload -->
+  <img src="https://placehold.co/500x250/E8E2E2/4D4C7D?text=Logo+Ruang+Rasa" alt="Logo Ruang Rasa" width="400"/>
 </p>
 
-## About Laravel
+<h1 align="center">⚙️ Backend: Ruang Rasa</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <strong>API Service yang menjadi tulang punggung untuk aplikasi "Ruang Rasa".</strong>
+  <br />
+  <em>Menjaga keamanan, mengelola data, dan memastikan semua berjalan lancar di balik layar.</em>
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<div align="center">
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+![Status Proyek](https://img.shields.io/badge/status-in%20development-yellow)
+[![Lisensi](https://img.shields.io/badge/license-MIT-blue)](/LICENSE.md)
 
-## Learning Laravel
+</div>
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### **📜 Daftar Isi**
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. [Fungsi Utama API](#-fungsi-utama-api)
+2. [🛡️ Lapisan Keamanan](#-lapisan-keamanan)
+3. [🛠️ Tumpukan Teknologi (Tech Stack)](#-tumpukan-teknologi-tech-stack)
+4. [🚀 Cara Menjalankan Proyek](#-cara-menjalankan-proyek)
+5. [🧑‍💻 Tim Pengembang](#-tim-pengembang)
 
-## Laravel Sponsors
+### ✨ Fungsi Utama API
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+API ini bertanggung jawab untuk:
 
-### Premium Partners
+-   ✅ Mengelola operasi CRUD untuk Jurnal, Komentar, dan Artikel.
+-   ✅ Menangani logika untuk fitur "Relate" (suka).
+-   ✅ Memproses dan memvalidasi permintaan dari sisi frontend.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 🛡️ Lapisan Keamanan
 
-## Contributing
+Keamanan adalah prioritas. Kami mengimplementasikan beberapa lapisan perlindungan:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+-   **🔐 Validasi & Sanitasi Input:** Membersihkan semua data yang masuk untuk mencegah injeksi kode (XSS).
+-   **⏱️ Rate Limiting:** Mencegah spam dan serangan _flooding_ dengan membatasi frekuensi permintaan.
+-   **🚨 Sistem Pelaporan:** Menyediakan endpoint untuk moderasi konten berbasis komunitas.
 
-## Code of Conduct
+### 🛠️ Tumpukan Teknologi (Tech Stack)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Dibangun di atas fondasi yang kokoh dan teruji di industri.
 
-## Security Vulnerabilities
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 🚀 Cara Menjalankan Proyek
 
-## License
+<details>
+  <summary>Klik di sini untuk melihat panduan instalasi lokal.</summary>
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**1. Clone Repository**
+
+```bash
+git clone https://github.com/aldiipratama/ruang-rasa-api.git
+cd ruang-rasa-api
+```
+
+**2. Instal Dependencies (Composer)**
+
+```bash
+composer install
+```
+
+**3. Konfigurasi Environment Variable**
+Salin file .env.example menjadi .env.
+
+```bash
+cp .env.example .env
+```
+
+**4. Generate Application Key**
+
+```bash
+php artisan key:generate
+```
+
+**5. Jalankan Migrasi Database**
+
+```bash
+php artisan migrate
+```
+
+**6. Jalankan Server Development**
+
+```bash
+php artisan serve
+```
+
+API Anda sekarang berjalan di http://127.0.0.1:8000.
+
+Jika API sudah berjalan di lokal, silahkan clone Ruang Rasa Frontend nya [disini](https://github.com/aldiipratama/ruang-rasa.git)
+
+</details>
+<br />
+
+### 🧑‍💻 Tim Pengembang
+
+| Peran                      | Nama                                                            | gambar                                                        |
+| -------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- |
+| Project Lead, Frontend, QA | [Muhamad Rinaldi Agus Pratama](https://github.com/aldiipratama) | <img src="https://github.com/aldiipratama.png" width="100" /> |
+| UI/UX & Content Manager    | [Candra Kirana](https://github.com/chandafa)                    | <img src="https://github.com/chandafa.png" width="100" />     |
+| Backend Developer          | [Herdy Sya'banul Hakim](https://github.com/HerdySH30)           | <img src="https://github.com/HerdySH30.png" width="100" />    |
+| Database & Content Manager | [Dicky Dwi Dermawan](https://github.com/DickyDD6)               | <img src="https://github.com/DickyDD6.png" width="100" />     |
