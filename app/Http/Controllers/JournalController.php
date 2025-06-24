@@ -75,4 +75,29 @@ class JournalController extends Controller
 
         return response()->json(['message' => 'Journal deleted successfully'], 200);
     }
+
+    public function filterByCategory(Request $request)
+    {
+
+        $category = $request->input('category');
+
+        if ($category) {
+            $journals = Journal::where('category', $category)->get();
+        } else {
+            $journals = Journal::all();
+        }
+
+        if ($journals->isEmpty()) {
+            return response()->json(['message' => 'No journals found for this category'], 404);
+        }
+
+        return response()->json($journals);
+    }
+
+    public function getCategories()
+    {
+        $categories = Journal::select('category')->distinct()->get();
+
+        return response()->json($categories);
+    }
 }
