@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Journal;
+use App\Models\Report;
 use Illuminate\Http\Request;
 
 class JournalController extends Controller
@@ -99,5 +100,60 @@ class JournalController extends Controller
         $categories = Journal::select('category')->distinct()->get();
 
         return response()->json($categories);
+    }
+
+    public function report($id, Request $request)
+    {
+        $request->validate([
+            'reason' => 'required|string|min:10',
+        ]);
+
+        $journal = Journal::find($id);
+
+        if (!$journal) {
+            return response()->json(['message' => 'Journal not found'], 404);
+        }
+
+        if ($journal->status === 'pulled') {
+            return response()->json(['message' => 'Journal already pulled and cannot be reported again'], 400);
+        }
+
+        $report = new Report();
+        $report->reason = $request->input('reason');
+        $report->journal_id = $journal->id;
+        $report->save();
+
+        return response()->json(['message' => 'Journal reported successfully'], 200);
+    }
+
+    public function getReports($id)
+    {
+        $journal = Journal::find($id);
+
+        if (!$journal) {
+            return response()->json(['message' => 'Journal not found'], 404);
+        }
+
+        $reports = $journal->reports;
+
+        return response()->json($reports);
+    }
+
+    public function pullJournal($id)
+    {
+        $journal = Journal::find($id);
+
+        if (!$journal) {
+            return response()->json(['message' => 'Journal not found'], 404);
+        }
+
+        if ($journal->status === 'pulled') {
+            return response()->json(['message' => 'Journal already pulled'], 400);
+        }
+
+        $journal->status = 'pulled';
+        $journal->save();
+
+        return response()->json(['message' => 'Journal pulled successfully'], 200);
     }
 }

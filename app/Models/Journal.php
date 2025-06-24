@@ -16,4 +16,9 @@ class Journal extends Model
         'content',
         'feeling',
     ];
+
+    public function reports()
+    {
+        return $this->hasMany(Report::class);
+    }
 }
