@@ -139,6 +139,14 @@ class JournalController extends Controller
         return response()->json($reports);
     }
 
+    public function getAllReports()
+    {
+        $reports = Report::with('journal')->get();
+
+        return response()->json($reports);
+    }
+
+
     public function pullJournal($id)
     {
         $journal = Journal::find($id);
