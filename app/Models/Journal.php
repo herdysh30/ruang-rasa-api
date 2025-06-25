@@ -14,7 +14,7 @@ class Journal extends Model
     protected $fillable = [
         'category',
         'content',
-        'image',
+        'images',
         'status',
         'related_count',
         'comment_count',

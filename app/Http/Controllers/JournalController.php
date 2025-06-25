@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Journal;
 use App\Models\Report;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class JournalController extends Controller
 {
@@ -13,13 +14,27 @@ class JournalController extends Controller
         $request->validate([
             'category' => 'required|string',
             'content' => 'required|string',
-            'feeling' => 'required|in:happy,sad,neutral',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', 
         ]);
+
+        $imagePaths = [];
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $imagePaths[] = $image->store('images', 'public');
+            }
+        }
 
         $journal = Journal::create([
             'category' => $request->category,
             'content' => $request->content,
-            'feeling' => $request->feeling,
+            'status' => $request->status ?? 'published',
+            'images' => $imagePaths,
+            'related_count' => 0,
+            'comment_count' => 0,
+            'repost_count' => 0,
+            'share_count' => 0,
+            'user_id' => $request->user_id ?? null,
         ]);
 
         return response()->json($journal, 201);
@@ -27,13 +42,13 @@ class JournalController extends Controller
 
     public function index()
     {
-        $journals = Journal::all();
+        $journals = Journal::with(['comments', 'related', 'reposts', 'shares', 'user'])->get();
         return response()->json($journals);
     }
 
     public function show($id)
     {
-        $journal = Journal::find($id);
+        $journal = Journal::with(['comments', 'related', 'reposts', 'shares', 'user'])->find($id);
 
         if (!$journal) {
             return response()->json(['message' => 'Journal not found'], 404);
@@ -45,23 +60,56 @@ class JournalController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'category' => 'required|string',
-            'content' => 'required|string',
-            'feeling' => 'required|in:happy,sad,neutral',
+            'category' => 'sometimes|string',
+            'content' => 'sometimes|string',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'images_to_delete' => 'nullable|array', 
         ]);
+        
 
         $journal = Journal::find($id);
-
+        
         if (!$journal) {
             return response()->json(['message' => 'Journal not found'], 404);
         }
 
-        $journal->category = $request->input('category');
-        $journal->content = $request->input('content');
-        $journal->feeling = $request->input('feeling');
-        $journal->save();
+        
+        $existingImages = $journal->images ?? [];
+        
+        $imagePaths = $existingImages;  
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $imagePaths[] = $image->store('images', 'public');
+            }
+        }
 
-        return response()->json($journal);
+        if ($request->has('images_to_delete')) {
+            $imagesToDelete = $request->images_to_delete; 
+
+            foreach ($imagesToDelete as $imageToDelete) {
+                if (in_array($imageToDelete, $imagePaths)) {
+                    if (Storage::disk('public')->exists($imageToDelete)) {
+                        Storage::disk('public')->delete($imageToDelete);
+                    }
+                    $imagePaths = array_filter($imagePaths, fn($path) => $path !== $imageToDelete);
+                }
+            }
+            $imagePaths = array_values($imagePaths);
+        }
+
+        $updateData = [];
+        if ($request->has('category')) {
+            $updateData['category'] = $request->category;
+        }
+        if ($request->has('content')) {
+            $updateData['content'] = $request->content;
+        }
+        $updateData['images'] = $imagePaths;
+
+        $journal->update($updateData);
+
+        return response()->json($journal, 200);
     }
 
     public function destroy($id)
@@ -70,6 +118,14 @@ class JournalController extends Controller
 
         if (!$journal) {
             return response()->json(['message' => 'Journal not found'], 404);
+        }
+
+        if ($journal->images) { 
+            foreach ($journal->images as $imagePath) {
+                if (Storage::disk('public')->exists($imagePath)) {
+                    Storage::disk('public')->delete($imagePath);
+                }
+            }
         }
 
         $journal->delete();
