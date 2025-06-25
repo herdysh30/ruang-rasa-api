@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('category');
             $table->text('content');
             $table->enum('feeling', ['happy', 'sad', 'neutral']);
+            $table->string('status')->default('published');
             $table->timestamps();
         });
     }
