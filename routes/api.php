@@ -11,6 +11,4 @@ Route::get('journals/{id}/reports', [JournalController::class, 'getReports']);
 Route::put('journals/{id}/pull', [JournalController::class, 'pullJournal']);
 Route::get('reports', [JournalController::class, 'getAllReports']);
 
-
-
 Route::apiResource('journals', JournalController::class);

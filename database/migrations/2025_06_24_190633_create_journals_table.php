@@ -15,8 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('category');
             $table->text('content');
-            $table->enum('feeling', ['happy', 'sad', 'neutral']);
+            $table->text('images')->nullable();
             $table->string('status')->default('published');
+            $table->unsignedInteger('related_count')->default(0); 
+            $table->unsignedInteger('comment_count')->default(0);
+            $table->unsignedInteger('repost_count')->default(0);
+            $table->unsignedInteger('share_count')->default(0); 
+            $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null'); 
             $table->timestamps();
         });
     }

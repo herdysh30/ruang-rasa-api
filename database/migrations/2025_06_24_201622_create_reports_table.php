@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('journal_id')->constrained('journals')->onDelete('cascade'); 
-            $table->text('reason'); 
+            $table->foreignId('journal_id')->nullable()->constrained('journals')->onDelete('cascade');
+            $table->foreignId('comment_id')->nullable()->constrained('comments')->onDelete('cascade');
+            $table->text('reason');
             $table->timestamps();
         });
     }
