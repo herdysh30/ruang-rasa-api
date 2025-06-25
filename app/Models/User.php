@@ -18,10 +18,44 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'username',
         'email',
         'password',
+        'avatar_url',
+        'verification_token',
+        'verification_token_expires_at',
+        'email_verified_at',
     ];
+
+    // Relasi dengan Journal (1 user bisa menulis banyak jurnal)
+    public function journals()
+    {
+        return $this->hasMany(Journal::class);
+    }
+
+    // Relasi dengan Related (1 user bisa like banyak jurnal)
+    public function related()
+    {
+        return $this->hasMany(Related::class);
+    }
+
+    // Relasi dengan Comment (1 user bisa memberi banyak komentar)
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    // Relasi dengan Repost (1 user bisa repost banyak jurnal)
+    public function reposts()
+    {
+        return $this->hasMany(Repost::class);
+    }
+
+    // Relasi dengan Share (1 user bisa share banyak jurnal)
+    public function shares()
+    {
+        return $this->hasMany(Share::class);
+    }
 
     /**
      * The attributes that should be hidden for serialization.
