@@ -27,6 +27,8 @@ class Journal extends Model
         'images' => 'array', 
     ];
 
+    protected $appends = ['display_username', 'display_avatar_url'];
+
     public function reports()
     {
         return $this->hasMany(Report::class);
@@ -59,5 +61,20 @@ class Journal extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Accessor untuk mendapatkan username yang akan ditampilkan
+    public function getDisplayUsernameAttribute(): string
+    {
+        return $this->user_id ? ($this->user->username ?? '') : ($this->anonymous_username ?? '');
+    }
+
+    public function getDisplayAvatarUrlAttribute(): string
+    {
+
+        $defaultAvatar = 'https://api.dicebear.com/8.x/initials/svg?seed=AnonUser';
+        return $this->user_id
+            ? ($this->user->avatar_url ?? $defaultAvatar)
+            : ($this->anonymous_avatar_url ?? $defaultAvatar);
     }
 }
