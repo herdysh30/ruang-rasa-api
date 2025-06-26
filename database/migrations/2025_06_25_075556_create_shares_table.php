@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('share', function (Blueprint $table) {
+        Schema::create('shares', function (Blueprint $table) {
             $table->id();
             $table->foreignId('journal_id')->constrained('journals')->onDelete('cascade');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
