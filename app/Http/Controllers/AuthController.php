@@ -40,7 +40,7 @@ class AuthController extends Controller
      * description="User registered successfully",
      * @OA\JsonContent(
      * @OA\Property(property="message", type="string", example="User registered successfully!"),
-     * @OA\Property(property="user", ref="#/components/schemas/UserAuthResponse"),
+     * @OA\Property(property="user", ref="#/components/schemas/User"),
      * )
      * ),
      * @OA\Response(
@@ -100,7 +100,7 @@ class AuthController extends Controller
      * description="Login successful",
      * @OA\JsonContent(
      * @OA\Property(property="message", type="string", example="Login successful!"),
-     * @OA\Property(property="user", ref="#/components/schemas/UserAuthResponse"),
+     * @OA\Property(property="user", ref="#/components/schemas/User"),
      * @OA\Property(property="token", type="string", example="7|D3O19Kc4B4REqbOkR1LVl8Lmk2jxbFOqLDIg43Tm5a34636b", description="Authentication token for API requests.")
      * )
      * ),
@@ -190,7 +190,7 @@ class AuthController extends Controller
      * response=200,
      * description="Successful operation",
      * @OA\JsonContent(
-     * @OA\Property(property="user", ref="#/components/schemas/UserAuthResponse")
+     * @OA\Property(property="user", ref="#/components/schemas/User")
      * )
      * ),
      * @OA\Response(
