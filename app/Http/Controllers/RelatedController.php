@@ -156,42 +156,50 @@ class RelatedController extends Controller
     }
 
     /**
+     * Get all users who liked a specific journal.
+     *
      * @OA\Get(
      * path="/journals/{journalId}/likers",
      * operationId="getJournalLikers",
      * tags={"Interactions", "Journals"},
      * summary="Get all users who liked a specific journal",
-     * description="Retrieves a list of users who liked a specific journal entry. Typically accessible only by administrators.",
+     * description="Retrieves a list of users who liked a specific journal entry. Accessible by the journal owner or an admin.",
      * security={{"bearerAuth": {}}},
      * @OA\Parameter(name="journalId", in="path", required=true, description="ID of the journal", @OA\Schema(type="integer")),
      * @OA\Response(response=200, description="Successful operation", @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/User"))),
      * @OA\Response(response=401, description="Unauthenticated"),
-     * @OA\Response(response=403, description="Forbidden (admin role required)"),
-     * @OA\Response(response=404, description="Journal not found")
+     * @OA\Response(response=403, description="Forbidden (not journal owner or admin)",
+     * @OA\JsonContent(@OA\Property(property="message", type="string", example="Forbidden: You are not authorized to view likers for this journal."))
+     * ),
+     * @OA\Response(response=404, description="Journal not found",
+     * @OA\JsonContent(@OA\Property(property="message", type="string", example="Journal not found."))
+     * )
      * )
      */
     public function getJournalLikers($journalId)
     {
-        // Otorisasi: Hanya admin yang bisa melihat daftar likers
-        /** @var \App\Models\User $loggedInUser */ // <-- Tambahkan type-hinting ini
+        /** @var \App\Models\User $loggedInUser */
         $loggedInUser = Auth::user();
 
-        // Pastikan user memang login sebelum memanggil method isAdmin()
+        // 1. Pastikan user login
         if (!$loggedInUser) {
             return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
         }
 
-        if (!$loggedInUser->isAdmin()) { 
-            return response()->json(['message' => 'Forbidden: Only administrators can view likers.'], Response::HTTP_FORBIDDEN);
-        }
-
+        // 2. Cari jurnal
         $journal = Journal::find($journalId);
         if (!$journal) {
             return response()->json(['message' => 'Journal not found.'], Response::HTTP_NOT_FOUND);
         }
 
+        // 3. Otorisasi: Hanya admin ATAU pemilik jurnal yang bisa melihat
+        if (!$loggedInUser->isAdmin() && $loggedInUser->id !== $journal->user_id) {
+            return response()->json(['message' => 'Forbidden: You are not authorized to view likers for this journal.'], Response::HTTP_FORBIDDEN);
+        }
+
+        // 4. Ambil semua liker
         $likers = $journal->related()->with('user')->get()->map(function ($related) {
-            return $related->user;
+            return $related->user; // Hanya kembalikan objek user
         });
 
         return response()->json($likers, Response::HTTP_OK);
