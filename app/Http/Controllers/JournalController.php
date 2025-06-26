@@ -193,12 +193,12 @@ class JournalController extends Controller
     }
 
     /**
-     * @OA\Put(
+     * @OA\Post(
      * path="/journals/{id}",
      * operationId="updateJournal",
      * tags={"Journals"},
      * summary="Update an existing journal entry",
-     * description="Updates a journal entry. Only the owner or an admin can update a journal.",
+     * description="Updates a journal entry. Only the owner or an admin can update a journal. Karena PUT error jika menggunakan auth sanctum, jadinya POST tapi di body override menjadi PUT (di hidden)",
      * security={{"bearerAuth": {}}},
      * @OA\Parameter(
      * name="id",
