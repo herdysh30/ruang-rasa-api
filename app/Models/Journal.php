@@ -64,7 +64,7 @@ class Journal extends Model
         'images' => 'array', 
     ];
 
-    protected $appends = ['display_username', 'display_avatar_url', 'is_liked_by_current_user'];
+    protected $appends = ['display_username', 'display_avatar_url', 'is_liked_by_current_user', 'is_reposted_by_current_user'];
 
     public function reports()
     {
@@ -119,6 +119,14 @@ class Journal extends Model
     {
         if (Auth::check()) {
             return $this->related->contains('user_id', Auth::id());
+        }
+        return false;
+    }
+
+    public function getIsRepostedByCurrentUserAttribute(): bool
+    {
+        if (Auth::check()) {            
+            return $this->reposts->contains('user_id', Auth::id());
         }
         return false;
     }

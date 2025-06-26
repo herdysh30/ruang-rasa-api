@@ -734,6 +734,113 @@
                 }
             }
         },
+        "/comments/{id}/report": {
+            "post": {
+                "tags": [
+                    "Comments",
+                    "Reports"
+                ],
+                "summary": "Report a comment entry for inappropriate content",
+                "description": "Submits a report for a specific comment entry. Can be done anonymously. Requires a reason.",
+                "operationId": "reportComment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the comment to report",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "example": "Komentar ini mengandung ujaran kebencian."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Comment reported successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment reported successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Comment already pulled (or similar status)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment already hidden/pulled and cannot be reported again"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Comment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/journals": {
             "get": {
                 "tags": [
@@ -1820,6 +1927,115 @@
                     }
                 ]
             }
+        },
+        "/journals/{id}/toggle-repost": {
+            "post": {
+                "tags": [
+                    "Repost",
+                    "Journals"
+                ],
+                "summary": "Repost or unrepost a journal entry",
+                "description": "Allows a logged-in user to repost or unrepost a specific journal entry. Toggles the repost status (increments/decrements repost_count).",
+                "operationId": "toggleJournalRepost",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the journal to repost/unrepost",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Journal unreposted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal unreposted successfully."
+                                        },
+                                        "journal_id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "repost_count": {
+                                            "type": "integer",
+                                            "example": 9
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Journal reposted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal reposted successfully."
+                                        },
+                                        "journal_id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "repost_count": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Journal not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -2133,6 +2349,10 @@
         {
             "name": "Related",
             "description": "API Endpoints for Journal Related"
+        },
+        {
+            "name": "Repost",
+            "description": "API Endpoints for Repost"
         },
         {
             "name": "Reports",
