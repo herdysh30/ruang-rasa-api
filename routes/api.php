@@ -27,18 +27,18 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('reports', [JournalController::class, 'getAllReports']);
     Route::put('journals/{id}/pull', [JournalController::class, 'pullJournal']);
-    Route::get('journals/{journalId}/likers', [RelatedController::class, 'getJournalLikers']);
     Route::get('reposts', [RepostController::class, 'getAllReposts']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
-
+    
     Route::apiResource('journals', JournalController::class)->except(['index', 'show', 'store']);
     
     Route::post('journals/{id}/toggle-like', [RelatedController::class, 'toggleLike']);
     Route::get('users/{userId}/liked-journals', [RelatedController::class, 'getLikedJournalsByUser']);
+    Route::get('journals/{journalId}/likers', [RelatedController::class, 'getJournalLikers']);
 
     Route::post('journals/{journalId}/comments', [CommentController::class, 'store']);
     Route::put('comments/{id}', [CommentController::class, 'update']); 
