@@ -5,6 +5,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\RelatedController;
 use App\Http\Controllers\RepostController;
+use App\Http\Controllers\ShareController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('journals', [JournalController::class, 'index'])->middleware('optional_auth');
@@ -19,6 +20,8 @@ Route::post('comments/{id}/report', [CommentController::class, 'reportComment'])
 
 Route::get('comments/{id}/replies', [CommentController::class, 'getReplies']);
 Route::get('comments/{id}', [CommentController::class, 'show']);
+
+Route::post('journals/{id}/share', [ShareController::class, 'recordShare']);
 
 // Autentikasi
 Route::post('/register', [AuthController::class, 'register']);
