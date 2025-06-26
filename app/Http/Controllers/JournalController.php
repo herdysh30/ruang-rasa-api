@@ -135,20 +135,16 @@ class JournalController extends Controller
 
     public function filterByCategory(Request $request)
     {
-
         $category = $request->input('category');
+        $query = Journal::query(); 
 
         if ($category) {
-            $journals = Journal::where('category', $category)->get();
-        } else {
-            $journals = Journal::all();
+            $query->where('category', $category);
         }
 
-        if ($journals->isEmpty()) {
-            return response()->json(['message' => 'No journals found for this category'], 404);
-        }
+        $journals = $query->with(['comments', 'related', 'reposts', 'shares', 'user'])->get(); 
 
-        return response()->json($journals);
+        return response()->json($journals, 200);
     }
 
     public function getCategories()
