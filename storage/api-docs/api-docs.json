@@ -2066,7 +2066,7 @@
         "/users/{userId}/reposted-journals": {
             "get": {
                 "tags": [
-                    "Interactions",
+                    "Repost",
                     "Users"
                 ],
                 "summary": "Get all journals reposted by a specific user",
@@ -2156,7 +2156,7 @@
         "/journals/{journalId}/reposters": {
             "get": {
                 "tags": [
-                    "Interactions",
+                    "Repost",
                     "Journals"
                 ],
                 "summary": "Get all users who reposted a specific journal",
@@ -2767,10 +2767,6 @@
         {
             "name": "Users",
             "description": "Users"
-        },
-        {
-            "name": "Interactions",
-            "description": "Interactions"
         }
     ]
 }
