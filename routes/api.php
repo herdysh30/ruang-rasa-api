@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\RelatedController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,10 @@ Route::get('journals/categories', [JournalController::class, 'getCategories']);
 
 Route::post('journals/{id}/report', [JournalController::class, 'report']);
 Route::get('journals/{id}/reports', [JournalController::class, 'getReports']);
+Route::post('comments/{id}/report', [CommentController::class, 'reportComment']);
+
+Route::get('comments/{id}/replies', [CommentController::class, 'getReplies']);
+Route::get('comments/{id}', [CommentController::class, 'show']);
 
 // Autentikasi
 Route::post('/register', [AuthController::class, 'register']);
@@ -32,4 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     
     Route::post('journals/{id}/toggle-like', [RelatedController::class, 'toggleLike']);
     Route::get('users/{userId}/liked-journals', [RelatedController::class, 'getLikedJournalsByUser']);
+
+    Route::post('journals/{journalId}/comments', [CommentController::class, 'store']);
+    Route::put('comments/{id}', [CommentController::class, 'update']); 
+    Route::delete('comments/{id}', [CommentController::class, 'destroy']);
 });

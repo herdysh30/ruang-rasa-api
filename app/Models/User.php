@@ -12,7 +12,7 @@ use OpenApi\Annotations as OA;
 /**
  * @OA\Schema(
  * schema="User",
- * title="User Authentication Response",
+ * title="User",
  * description="User model schema used in authentication responses",
  * @OA\Property(property="id", type="integer", readOnly=true, example=1),
  * @OA\Property(property="username", type="string", example="john_doe"),

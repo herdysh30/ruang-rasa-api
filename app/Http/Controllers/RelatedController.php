@@ -12,8 +12,8 @@ use OpenApi\Annotations as OA;
 
 /**
  * @OA\Tag(
- * name="Interactions",
- * description="API Endpoints for User Interactions (Likes, Comments, Reposts, Shares)"
+ * name="Related",
+ * description="API Endpoints for Journal Related"
  * )
  */
 class RelatedController extends Controller
@@ -22,7 +22,7 @@ class RelatedController extends Controller
      * @OA\Post(
      * path="/journals/{id}/toggle-like",
      * operationId="toggleJournalLike",
-     * tags={"Interactions", "Journals"},
+     * tags={"Related", "Journals"},
      * summary="Like or unlike a journal entry",
      * description="Allows a logged-in user to like or unlike a specific journal entry. Toggles the like status (increments/decrements related_count).",
      * security={{"bearerAuth": {}}}, 
@@ -116,7 +116,7 @@ class RelatedController extends Controller
      * @OA\Get(
      * path="/users/{userId}/liked-journals",
      * operationId="getLikedJournalsByUser",
-     * tags={"Interactions", "Users"},
+     * tags={"Related", "Users"},
      * summary="Get all journals liked by a specific user",
      * description="Retrieves a list of journal entries that a specific user has liked. Accessible by the user themselves or an admin.",
      * security={{"bearerAuth": {}}},
@@ -159,7 +159,7 @@ class RelatedController extends Controller
      * @OA\Get(
      * path="/journals/{journalId}/likers",
      * operationId="getJournalLikers",
-     * tags={"Interactions", "Journals"},
+     * tags={"Related", "Journals"},
      * summary="Get all users who liked a specific journal",
      * description="Retrieves a list of users who liked a specific journal entry. Typically accessible only by administrators.",
      * security={{"bearerAuth": {}}},
