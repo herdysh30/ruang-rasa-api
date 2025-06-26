@@ -197,7 +197,18 @@ class JournalController extends Controller
      */
     public function show($id)
     {
-        $journal = Journal::with(['comments', 'related', 'reposts', 'shares', 'user'])->find($id);
+        $journal = Journal::with([
+            'comments' => function ($query) {
+                $query->whereNull('parent_id')
+                    ->with(['user', 'replies.user', 'replies.replies.user'])
+                    ->orderBy('created_at', 'desc')
+                    ->paginate(10);
+            },
+            'related',
+            'reposts',
+            'shares',
+            'user'
+        ])->find($id);
 
         if (!$journal) {
             return response()->json(['message' => 'Journal not found'], 404);
@@ -230,7 +241,7 @@ class JournalController extends Controller
      * @OA\Property(property="category", type="string", nullable=true, description="Updated journal category."),
      * @OA\Property(property="content", type="string", nullable=true, description="Updated journal content."),
      * @OA\Property(property="images[]", type="array", @OA\Items(type="string", format="binary"), nullable=true, description="New image files to upload."),
-     * @OA\Property(property="images_to_delete[]", type="array", @OA\Items(type="string"), nullable=true, description="Array of image paths to delete from storage."),
+     * @OA\Property(property="images_to_delete[]", type="array", @OA\Items(type="string"), nullable=true, description="Array of image paths to delete from storage. Contoh images/file_to_delete_1.jpg "),
      * )
      * )
      * ),

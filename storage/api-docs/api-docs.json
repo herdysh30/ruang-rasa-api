@@ -302,6 +302,438 @@
                 ]
             }
         },
+        "/journals/{journalId}/comments": {
+            "post": {
+                "tags": [
+                    "Comments",
+                    "Journals"
+                ],
+                "summary": "Add a new comment to a journal or reply to another comment",
+                "description": "Allows a logged-in user to add a new comment to a journal or reply to an existing comment. Supports optional image uploads.",
+                "operationId": "storeComment",
+                "parameters": [
+                    {
+                        "name": "journalId",
+                        "in": "path",
+                        "description": "ID of the journal to comment on",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "comment": {
+                                        "description": "The comment text.",
+                                        "type": "string",
+                                        "minLength": 3
+                                    },
+                                    "images[]": {
+                                        "description": "Optional array of image files for the comment.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "parent_id": {
+                                        "description": "ID of the parent comment if this is a reply.",
+                                        "type": "integer",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Comment created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Comment"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Journal or parent comment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/comments/{id}": {
+            "get": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Get a single comment entry by ID",
+                "description": "Returns a single comment entry based on its ID, with nested replies up to a certain depth. Accessible by anyone.",
+                "operationId": "getCommentById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the comment to retrieve",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Comment"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Comment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Update an existing comment",
+                "description": "Allows the owner of a comment to update its text and associated images. Supports adding new images and deleting existing ones.",
+                "operationId": "updateComment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the comment to update",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "_method": {
+                                        "description": "Override method for PUT request",
+                                        "type": "string",
+                                        "default": "PUT",
+                                        "enum": [
+                                            "PUT"
+                                        ]
+                                    },
+                                    "comment": {
+                                        "description": "Updated comment text.",
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "nullable": true
+                                    },
+                                    "images[]": {
+                                        "description": "New image files to upload for the comment.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "images_to_delete[]": {
+                                        "description": "Array of image paths to delete from comment storage. Contoh comments_images/file_to_delete_1.jpg",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Comment updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Comment"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (not owner)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda tidak memiliki izin untuk mengubah komentar ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Comment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Delete an existing comment",
+                "description": "Allows the owner of a comment or an admin to delete it. Decrements journal's comment_count. Deletes associated image files from storage.",
+                "operationId": "deleteComment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the comment to delete",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Comment deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (not owner or admin)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda tidak memiliki izin untuk menghapus komentar ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Comment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/comments/{id}/replies": {
+            "get": {
+                "tags": [
+                    "Comments"
+                ],
+                "summary": "Get replies for a specific comment",
+                "description": "Retrieves a list of direct replies to a given comment ID. Accessible by anyone.",
+                "operationId": "getCommentReplies",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the parent comment",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Comment"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Comment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Comment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/journals": {
             "get": {
                 "tags": [
@@ -540,7 +972,7 @@
                                         "nullable": true
                                     },
                                     "images_to_delete[]": {
-                                        "description": "Array of image paths to delete from storage.",
+                                        "description": "Array of image paths to delete from storage. Contoh images/file_to_delete_1.jpg ",
                                         "type": "array",
                                         "items": {
                                             "type": "string"
@@ -1181,7 +1613,7 @@
         "/journals/{id}/toggle-like": {
             "post": {
                 "tags": [
-                    "Interactions",
+                    "Related",
                     "Journals"
                 ],
                 "summary": "Like or unlike a journal entry",
@@ -1290,7 +1722,7 @@
         "/users/{userId}/liked-journals": {
             "get": {
                 "tags": [
-                    "Interactions",
+                    "Related",
                     "Users"
                 ],
                 "summary": "Get all journals liked by a specific user",
@@ -1341,7 +1773,7 @@
         "/journals/{journalId}/likers": {
             "get": {
                 "tags": [
-                    "Interactions",
+                    "Related",
                     "Journals"
                 ],
                 "summary": "Get all users who liked a specific journal",
@@ -1392,6 +1824,70 @@
     },
     "components": {
         "schemas": {
+            "Comment": {
+                "title": "Comment",
+                "description": "Comment model",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 1
+                    },
+                    "journal_id": {
+                        "description": "ID of the journal this comment belongs to.",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "comment": {
+                        "type": "string",
+                        "example": "Jurnal ini sangat relevan dengan perasaanku."
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "comments_images/abc.png"
+                        ],
+                        "nullable": true
+                    },
+                    "parent_id": {
+                        "description": "ID of the parent comment if this is a reply.",
+                        "type": "integer",
+                        "example": 10,
+                        "nullable": true
+                    },
+                    "user_id": {
+                        "description": "ID of the user who posted this comment.",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    },
+                    "replies": {
+                        "description": "Direct replies to this comment (eager loaded).",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Comment"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "Journal": {
                 "title": "Journal",
                 "description": "Journal model",
@@ -1415,8 +1911,8 @@
                             "type": "string"
                         },
                         "example": [
-                            "images\\/abc.png",
-                            "images\\/xyz.jpg"
+                            "images/Hkl1WtDlRxx4W8DrXzzfVlegZ5DbKhNKVaOJi1ZG.png",
+                            "images/ACUQOhvAO85WIgpwDmoGPxeyChI2ztQt0JFkvzLC.png"
                         ]
                     },
                     "status": {
@@ -1444,29 +1940,47 @@
                         "example": 1
                     },
                     "user_id": {
+                        "description": "ID of the user who posted this journal (null if anonymous).",
                         "type": "integer",
                         "example": 1,
                         "nullable": true
                     },
                     "anonymous_username": {
+                        "description": "Username used if the journal was posted anonymously.",
                         "type": "string",
                         "example": "Anonim Penulis",
                         "nullable": true
                     },
                     "anonymous_avatar_url": {
+                        "description": "Avatar URL used if the journal was posted anonymously.",
                         "type": "string",
-                        "example": "https:\\/\\/api.dicebear.com\\/8.x\\/pixel-art\\/svg?seed=Anon",
+                        "example": "https://api.dicebear.com/8.x/pixel-art/svg?seed=Anon",
                         "nullable": true
                     },
                     "display_username": {
+                        "description": "Computed display username (either from user_id or anonymous).",
                         "type": "string",
                         "readOnly": true,
                         "example": "Anonim Penulis"
                     },
                     "display_avatar_url": {
+                        "description": "Computed display avatar URL (either from user_id or anonymous).",
                         "type": "string",
                         "readOnly": true,
-                        "example": "https:\\/\\/api.dicebear.com\\/8.x\\/pixel-art\\/svg?seed=Anon"
+                        "example": "https://api.dicebear.com/8.x/pixel-art/svg?seed=Anon"
+                    },
+                    "is_liked_by_current_user": {
+                        "description": "Indicates if the journal is liked by the currently authenticated user.",
+                        "type": "boolean",
+                        "readOnly": true,
+                        "example": true
+                    },
+                    "comments": {
+                        "description": "List of top-level comments for this journal, with nested replies (eager loaded).",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Comment"
+                        }
                     },
                     "created_at": {
                         "type": "string",
@@ -1558,7 +2072,7 @@
                 "type": "object"
             },
             "User": {
-                "title": "User Authentication Response",
+                "title": "User",
                 "description": "User model schema used in authentication responses",
                 "properties": {
                     "id": {
@@ -1609,12 +2123,16 @@
             "description": "API Endpoints for User Authentication (Register, Login, Logout)"
         },
         {
+            "name": "Comments",
+            "description": "API Endpoints for Journal Comments"
+        },
+        {
             "name": "Journals",
             "description": "API Endpoints for Journal Management"
         },
         {
-            "name": "Interactions",
-            "description": "API Endpoints for User Interactions (Likes, Comments, Reposts, Shares)"
+            "name": "Related",
+            "description": "API Endpoints for Journal Related"
         },
         {
             "name": "Reports",
