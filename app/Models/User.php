@@ -7,7 +7,20 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use OpenApi\Annotations as OA;
 
+/**
+ * @OA\Schema(
+ * schema="UserAuthResponse",
+ * title="User Authentication Response",
+ * description="User model schema used in authentication responses",
+ * @OA\Property(property="id", type="integer", readOnly=true, example=1),
+ * @OA\Property(property="username", type="string", example="john_doe"),
+ * @OA\Property(property="email", type="string", format="email", example="john.doe@example.com"),
+ * @OA\Property(property="avatar_url", type="string", nullable=true, example="https:\/\/api.dicebear.com\/8.x\/pixel-art\/svg?seed=john_doe"),
+ * @OA\Property(property="role", type="string", example="user", enum={"admin", "user"}),
+ * )
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
