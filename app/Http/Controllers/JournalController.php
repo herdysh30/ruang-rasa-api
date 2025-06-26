@@ -5,23 +5,52 @@ namespace App\Http\Controllers;
 use App\Models\Journal;
 use App\Models\Report;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class JournalController extends Controller
 {
+    use AuthorizesRequests;
+
     public function store(Request $request)
     {
         $request->validate([
             'category' => 'required|string',
             'content' => 'required|string',
             'images' => 'nullable|array',
-            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', 
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'anonymous_username' => 'nullable|string|max:255',
+            'anonymous_avatar_url' => 'nullable|url|max:255', 
         ]);
 
         $imagePaths = [];
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $imagePaths[] = $image->store('images', 'public');
+            }
+        }
+
+        $userId = Auth::check() ? Auth::id() : null;
+        $journalUsername = null;
+        $journalAvatarUrl = null;
+
+        if ($userId) {
+            // Jika user login, gunakan username dan avatar dari user yang login
+            $loggedInUser = Auth::user();
+            $journalUsername = $loggedInUser->username;
+            $journalAvatarUrl = $loggedInUser->avatar_url;
+        } else {
+            // Jika user anonim, gunakan username dan avatar dari request frontend
+            $journalUsername = $request->anonymous_username;
+            $journalAvatarUrl = $request->anonymous_avatar_url;
+            // Penting: Pastikan ada nilai default jika frontend tidak mengirimnya (meskipun harusnya mengirim)
+            if (empty($journalUsername)) {
+                $journalUsername = 'Anonim Pengelana';
+            }
+            if (empty($journalAvatarUrl)) {
+                $journalAvatarUrl = 'https://api.dicebear.com/8.x/initials/svg?seed=Anon';
             }
         }
 
@@ -34,7 +63,9 @@ class JournalController extends Controller
             'comment_count' => 0,
             'repost_count' => 0,
             'share_count' => 0,
-            'user_id' => $request->user_id ?? null,
+            'user_id' => $userId,
+            'anonymous_username' => $journalUsername,
+            'anonymous_avatar_url' => $journalAvatarUrl,
         ]);
 
         return response()->json($journal, 201);
@@ -59,6 +90,14 @@ class JournalController extends Controller
 
     public function update(Request $request, $id)
     {
+        $journal = Journal::find($id);
+
+        if (!$journal) {
+            return response()->json(['message' => 'Journal not found'], 404);
+        }
+
+        $this->authorize('update', $journal);
+
         $request->validate([
             'category' => 'sometimes|string',
             'content' => 'sometimes|string',
@@ -66,14 +105,6 @@ class JournalController extends Controller
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'images_to_delete' => 'nullable|array', 
         ]);
-        
-
-        $journal = Journal::find($id);
-        
-        if (!$journal) {
-            return response()->json(['message' => 'Journal not found'], 404);
-        }
-
         
         $existingImages = $journal->images ?? [];
         
@@ -119,6 +150,8 @@ class JournalController extends Controller
         if (!$journal) {
             return response()->json(['message' => 'Journal not found'], 404);
         }
+
+        $this->authorize('delete', $journal);
 
         if ($journal->images) { 
             foreach ($journal->images as $imagePath) {
