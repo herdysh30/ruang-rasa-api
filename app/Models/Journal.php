@@ -4,7 +4,31 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OpenApi\Annotations as OA;
 
+/**
+ * @OA\Schema(
+ * schema="Journal",
+ * title="Journal",
+ * description="Journal model",
+ * @OA\Property(property="id", type="integer", readOnly=true, example=1),
+ * @OA\Property(property="category", type="string", example="Stres Ujian"),
+ * @OA\Property(property="content", type="string", example="Hari ini rasanya mau menyerah saja."),
+ * @OA\Property(property="images", type="array", @OA\Items(type="string"), example={"images\/abc.png", "images\/xyz.jpg"}),
+ * @OA\Property(property="status", type="string", example="published", enum={"published", "pulled"}),
+ * @OA\Property(property="related_count", type="integer", example=10),
+ * @OA\Property(property="comment_count", type="integer", example=5),
+ * @OA\Property(property="repost_count", type="integer", example=2),
+ * @OA\Property(property="share_count", type="integer", example=1),
+ * @OA\Property(property="user_id", type="integer", nullable=true, example=1),
+ * @OA\Property(property="anonymous_username", type="string", nullable=true, example="Anonim Penulis"),
+ * @OA\Property(property="anonymous_avatar_url", type="string", nullable=true, example="https:\/\/api.dicebear.com\/8.x\/pixel-art\/svg?seed=Anon"),
+ * @OA\Property(property="display_username", type="string", readOnly=true, example="Anonim Penulis"),
+ * @OA\Property(property="display_avatar_url", type="string", readOnly=true, example="https:\/\/api.dicebear.com\/8.x\/pixel-art\/svg?seed=Anon"),
+ * @OA\Property(property="created_at", type="string", format="date-time", readOnly=true, example="2023-01-01T12:00:00.000000Z"),
+ * @OA\Property(property="updated_at", type="string", format="date-time", readOnly=true, example="2023-01-01T12:00:00.000000Z"),
+ * )
+ */
 class Journal extends Model
 {
     use HasFactory;
