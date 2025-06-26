@@ -1884,7 +1884,7 @@
                     "Journals"
                 ],
                 "summary": "Get all users who liked a specific journal",
-                "description": "Retrieves a list of users who liked a specific journal entry. Typically accessible only by administrators.",
+                "description": "Retrieves a list of users who liked a specific journal entry. Accessible by the journal owner or an admin.",
                 "operationId": "getJournalLikers",
                 "parameters": [
                     {
@@ -1915,10 +1915,36 @@
                         "description": "Unauthenticated"
                     },
                     "403": {
-                        "description": "Forbidden (admin role required)"
+                        "description": "Forbidden (not journal owner or admin)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden: You are not authorized to view likers for this journal."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Journal not found"
+                        "description": "Journal not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -2035,6 +2061,304 @@
                         "bearerAuth": []
                     }
                 ]
+            }
+        },
+        "/users/{userId}/reposted-journals": {
+            "get": {
+                "tags": [
+                    "Interactions",
+                    "Users"
+                ],
+                "summary": "Get all journals reposted by a specific user",
+                "description": "Retrieves a list of journal entries that a specific user has reposted. Accessible by the user themselves or an admin.",
+                "operationId": "getRepostedJournalsByUser",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "description": "ID of the user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Journal"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (not the user themselves or admin)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden: You are not authorized to view this user's reposted journals."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "User not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/journals/{journalId}/reposters": {
+            "get": {
+                "tags": [
+                    "Interactions",
+                    "Journals"
+                ],
+                "summary": "Get all users who reposted a specific journal",
+                "description": "Retrieves a list of users who reposted a specific journal entry. Accessible by the journal owner or an admin.",
+                "operationId": "getJournalReposters",
+                "parameters": [
+                    {
+                        "name": "journalId",
+                        "in": "path",
+                        "description": "ID of the journal",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/User"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (not journal owner or admin)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden: You are not authorized to view reposters for this journal."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Journal not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/reposts": {
+            "get": {
+                "tags": [
+                    "Admin",
+                    "Reports"
+                ],
+                "summary": "Get all reposted journal entries (Admin/Moderator View)",
+                "description": "Returns a list of all repost activities across all journal entries. Accessible only by administrators.",
+                "operationId": "getAllReposts",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Repost"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (Admin role required)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Forbidden: You do not have the required role."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/journals/{id}/share": {
+            "post": {
+                "tags": [
+                    "Share",
+                    "Journals"
+                ],
+                "summary": "Record a share activity for a journal entry (public)",
+                "description": "Records that a journal entry has been shared (e.g., link copied, shared to external platform). This action is public and increments the journal's share_count each time it's called.",
+                "operationId": "recordJournalShare",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the journal to record share for",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Journal share recorded successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal share recorded successfully."
+                                        },
+                                        "journal_id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "share_count": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "shareable_url": {
+                                            "type": "string",
+                                            "example": "http://localhost:3000/journals/1"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Journal not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     },
@@ -2287,6 +2611,80 @@
                 },
                 "type": "object"
             },
+            "Repost": {
+                "title": "Repost",
+                "description": "Model representing a user's repost of a journal.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 1
+                    },
+                    "journal_id": {
+                        "description": "ID of the journal that was reposted.",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "user_id": {
+                        "description": "ID of the user who reposted the journal.",
+                        "type": "integer",
+                        "example": 101
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    },
+                    "journal": {
+                        "$ref": "#/components/schemas/Journal"
+                    }
+                },
+                "type": "object"
+            },
+            "Share": {
+                "title": "Share",
+                "description": "Model representing a user's share activity for a journal.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 1
+                    },
+                    "journal_id": {
+                        "description": "ID of the journal that was shared.",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "user_id": {
+                        "description": "ID of the user who shared the journal.",
+                        "type": "integer",
+                        "example": 101
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
             "User": {
                 "title": "User",
                 "description": "User model schema used in authentication responses",
@@ -2355,12 +2753,24 @@
             "description": "API Endpoints for Repost"
         },
         {
+            "name": "Admin",
+            "description": "API Endpoints for Administrator actions"
+        },
+        {
+            "name": "Share",
+            "description": "API Endpoints for Shares"
+        },
+        {
             "name": "Reports",
             "description": "Reports"
         },
         {
             "name": "Users",
             "description": "Users"
+        },
+        {
+            "name": "Interactions",
+            "description": "Interactions"
         }
     ]
 }
