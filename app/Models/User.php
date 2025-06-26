@@ -11,7 +11,7 @@ use OpenApi\Annotations as OA;
 
 /**
  * @OA\Schema(
- * schema="UserAuthResponse",
+ * schema="User",
  * title="User Authentication Response",
  * description="User model schema used in authentication responses",
  * @OA\Property(property="id", type="integer", readOnly=true, example=1),
@@ -75,7 +75,7 @@ class User extends Authenticatable
     /**
      * Menentukan apakah user adalah admin
      */
-    public function isAdmin()
+    public function isAdmin() : bool
     {
         return $this->role === 'admin';
     }
@@ -83,7 +83,7 @@ class User extends Authenticatable
     /**
      * Menentukan apakah user adalah user biasa
      */
-    public function isUser()
+    public function isUser() : bool
     {
         return $this->role === 'user';
     }

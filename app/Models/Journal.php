@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use OpenApi\Annotations as OA;
 
 /**
@@ -51,7 +52,7 @@ class Journal extends Model
         'images' => 'array', 
     ];
 
-    protected $appends = ['display_username', 'display_avatar_url'];
+    protected $appends = ['display_username', 'display_avatar_url', 'is_liked_by_current_user'];
 
     public function reports()
     {
@@ -100,5 +101,13 @@ class Journal extends Model
         return $this->user_id
             ? ($this->user->avatar_url ?? $defaultAvatar)
             : ($this->anonymous_avatar_url ?? $defaultAvatar);
+    }
+
+    public function getIsLikedByCurrentUserAttribute(): bool
+    {
+        if (Auth::check()) {
+            return $this->related->contains('user_id', Auth::id());
+        }
+        return false;
     }
 }

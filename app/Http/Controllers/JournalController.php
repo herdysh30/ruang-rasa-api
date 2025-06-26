@@ -43,11 +43,18 @@ class JournalController extends Controller
      * operationId="getJournalsList",
      * tags={"Journals"},
      * summary="Get list of all journal entries",
-     * description="Returns list of journal entries. Accessible by anyone.",
+     * description="Returns list of journal entries. Accessible by anyone. If an authentication token is provided, the 'is_liked_by_current_user' field will reflect the logged-in user's like status.",
      * @OA\Response(
      * response=200,
      * description="Successful operation",
      * @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Journal"))
+     * ),
+     * @OA\Response(
+     * response=401,
+     * description="Unauthenticated (if an invalid token is provided)",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Anda harus login untuk mengakses ini.")
+     * )
      * ),
      * @OA\Response(
      * response=404,
@@ -159,7 +166,7 @@ class JournalController extends Controller
      * operationId="getJournalById",
      * tags={"Journals"},
      * summary="Get a single journal entry by ID",
-     * description="Returns a single journal entry based on its ID. Accessible by anyone.",
+     * description="Returns a single journal entry based on its ID. Accessible by anyone. If an authentication token is provided, the 'is_liked_by_current_user' field will reflect the logged-in user's like status.",
      * @OA\Parameter(
      * name="id",
      * in="path",
@@ -171,6 +178,13 @@ class JournalController extends Controller
      * response=200,
      * description="Successful operation",
      * @OA\JsonContent(ref="#/components/schemas/Journal")
+     * ),
+     * @OA\Response(
+     * response=401,
+     * description="Unauthenticated (if an invalid token is provided)",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Anda harus login untuk mengakses ini.")
+     * )
      * ),
      * @OA\Response(
      * response=404,

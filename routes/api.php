@@ -2,10 +2,11 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\RelatedController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('journals', [JournalController::class, 'index']);
-Route::get('journals/{id}', [JournalController::class, 'show']);
+Route::get('journals', [JournalController::class, 'index'])->middleware('optional_auth');
+Route::get('journals/{id}', [JournalController::class, 'show'])->middleware('optional_auth');
 Route::post('journals', [JournalController::class, 'store'])->middleware('optional_auth');
 Route::get('journals/filter', [JournalController::class, 'filterByCategory']);
 Route::get('journals/categories', [JournalController::class, 'getCategories']);
@@ -20,9 +21,15 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('reports', [JournalController::class, 'getAllReports']);
     Route::put('journals/{id}/pull', [JournalController::class, 'pullJournal']);
+    Route::get('journals/{journalId}/likers', [RelatedController::class, 'getJournalLikers']);
 });
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+
     Route::apiResource('journals', JournalController::class)->except(['index', 'show', 'store']);
+    
+    Route::post('journals/{id}/toggle-like', [RelatedController::class, 'toggleLike']);
+    Route::get('users/{userId}/liked-journals', [RelatedController::class, 'getLikedJournalsByUser']);
 });

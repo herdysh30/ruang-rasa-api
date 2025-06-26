@@ -78,7 +78,7 @@
                                             "example": "User registered successfully!"
                                         },
                                         "user": {
-                                            "$ref": "#/components/schemas/UserAuthResponse"
+                                            "$ref": "#/components/schemas/User"
                                         }
                                     },
                                     "type": "object"
@@ -154,7 +154,7 @@
                                             "example": "Login successful!"
                                         },
                                         "user": {
-                                            "$ref": "#/components/schemas/UserAuthResponse"
+                                            "$ref": "#/components/schemas/User"
                                         },
                                         "token": {
                                             "description": "Authentication token for API requests.",
@@ -270,7 +270,7 @@
                                 "schema": {
                                     "properties": {
                                         "user": {
-                                            "$ref": "#/components/schemas/UserAuthResponse"
+                                            "$ref": "#/components/schemas/User"
                                         }
                                     },
                                     "type": "object"
@@ -308,7 +308,7 @@
                     "Journals"
                 ],
                 "summary": "Get list of all journal entries",
-                "description": "Returns list of journal entries. Accessible by anyone.",
+                "description": "Returns list of journal entries. Accessible by anyone. If an authentication token is provided, the 'is_liked_by_current_user' field will reflect the logged-in user's like status.",
                 "operationId": "getJournalsList",
                 "responses": {
                     "200": {
@@ -320,6 +320,22 @@
                                     "items": {
                                         "$ref": "#/components/schemas/Journal"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated (if an invalid token is provided)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -414,7 +430,7 @@
                     "Journals"
                 ],
                 "summary": "Get a single journal entry by ID",
-                "description": "Returns a single journal entry based on its ID. Accessible by anyone.",
+                "description": "Returns a single journal entry based on its ID. Accessible by anyone. If an authentication token is provided, the 'is_liked_by_current_user' field will reflect the logged-in user's like status.",
                 "operationId": "getJournalById",
                 "parameters": [
                     {
@@ -434,6 +450,22 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Journal"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated (if an invalid token is provided)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -1145,6 +1177,217 @@
                     }
                 ]
             }
+        },
+        "/journals/{id}/toggle-like": {
+            "post": {
+                "tags": [
+                    "Interactions",
+                    "Journals"
+                ],
+                "summary": "Like or unlike a journal entry",
+                "description": "Allows a logged-in user to like or unlike a specific journal entry. Toggles the like status (increments/decrements related_count).",
+                "operationId": "toggleJournalLike",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the journal to like/unlike",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Journal unliked successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal unliked successfully."
+                                        },
+                                        "journal_id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "related_count": {
+                                            "type": "integer",
+                                            "example": 9
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Journal liked successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal liked successfully."
+                                        },
+                                        "journal_id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "related_count": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus login untuk mengakses ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Journal not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Journal not found."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{userId}/liked-journals": {
+            "get": {
+                "tags": [
+                    "Interactions",
+                    "Users"
+                ],
+                "summary": "Get all journals liked by a specific user",
+                "description": "Retrieves a list of journal entries that a specific user has liked. Accessible by the user themselves or an admin.",
+                "operationId": "getLikedJournalsByUser",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "description": "ID of the user",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Journal"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (not the user themselves or admin)"
+                    },
+                    "404": {
+                        "description": "User not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/journals/{journalId}/likers": {
+            "get": {
+                "tags": [
+                    "Interactions",
+                    "Journals"
+                ],
+                "summary": "Get all users who liked a specific journal",
+                "description": "Retrieves a list of users who liked a specific journal entry. Typically accessible only by administrators.",
+                "operationId": "getJournalLikers",
+                "parameters": [
+                    {
+                        "name": "journalId",
+                        "in": "path",
+                        "description": "ID of the journal",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/User"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (admin role required)"
+                    },
+                    "404": {
+                        "description": "Journal not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -1240,6 +1483,40 @@
                 },
                 "type": "object"
             },
+            "Related": {
+                "title": "Related",
+                "description": "Model representing a user's like/relation to a journal.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 1
+                    },
+                    "journal_id": {
+                        "description": "ID of the journal that was liked.",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "user_id": {
+                        "description": "ID of the user who liked the journal.",
+                        "type": "integer",
+                        "example": 101
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
             "Report": {
                 "title": "Report",
                 "description": "Report model",
@@ -1280,7 +1557,7 @@
                 },
                 "type": "object"
             },
-            "UserAuthResponse": {
+            "User": {
                 "title": "User Authentication Response",
                 "description": "User model schema used in authentication responses",
                 "properties": {
@@ -1336,8 +1613,16 @@
             "description": "API Endpoints for Journal Management"
         },
         {
+            "name": "Interactions",
+            "description": "API Endpoints for User Interactions (Likes, Comments, Reposts, Shares)"
+        },
+        {
             "name": "Reports",
             "description": "Reports"
+        },
+        {
+            "name": "Users",
+            "description": "Users"
         }
     ]
 }
