@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\RelatedController;
+use App\Http\Controllers\RepostController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('journals', [JournalController::class, 'index'])->middleware('optional_auth');
@@ -13,6 +15,10 @@ Route::get('journals/categories', [JournalController::class, 'getCategories']);
 
 Route::post('journals/{id}/report', [JournalController::class, 'report']);
 Route::get('journals/{id}/reports', [JournalController::class, 'getReports']);
+Route::post('comments/{id}/report', [CommentController::class, 'reportComment']);
+
+Route::get('comments/{id}/replies', [CommentController::class, 'getReplies']);
+Route::get('comments/{id}', [CommentController::class, 'show']);
 
 // Autentikasi
 Route::post('/register', [AuthController::class, 'register']);
@@ -21,6 +27,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('reports', [JournalController::class, 'getAllReports']);
     Route::put('journals/{id}/pull', [JournalController::class, 'pullJournal']);
+    Route::get('reposts', [RepostController::class, 'getAllReposts']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -32,4 +39,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('journals/{id}/toggle-like', [RelatedController::class, 'toggleLike']);
     Route::get('users/{userId}/liked-journals', [RelatedController::class, 'getLikedJournalsByUser']);
     Route::get('journals/{journalId}/likers', [RelatedController::class, 'getJournalLikers']);
+
+    Route::post('journals/{journalId}/comments', [CommentController::class, 'store']);
+    Route::put('comments/{id}', [CommentController::class, 'update']); 
+    Route::delete('comments/{id}', [CommentController::class, 'destroy']);
+
+    Route::post('journals/{id}/toggle-repost', [RepostController::class, 'toggleRepost']);
+    Route::get('users/{userId}/reposted-journals', [RepostController::class, 'getRepostedJournalsByUser']);
+    Route::get('journals/{journalId}/reposters', [RepostController::class, 'getJournalReposters']);
 });
