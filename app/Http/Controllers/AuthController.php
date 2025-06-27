@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use OpenApi\Annotations as OA;
+use Mews\Purifier\Facades\Purifier;
 
 /**
  * @OA\Tag(
@@ -249,23 +250,23 @@ class AuthController extends Controller
         $this->authorize('update', $user);
 
         $request->validate([
-            'username' => ['sometimes', 'string', 'max:255', 'unique:users,username,' . $user->id], // Unique kecuali ID sendiri
+            'username' => ['sometimes', 'string', 'max:255', 'unique:users,username,' . $user->id],
             'avatar_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         $updateData = [];
         if ($request->has('username')) {
-            $updateData['username'] = $request->username;
+            $updateData['username'] = Purifier::clean($request->username);
         }
         if ($request->has('avatar_url')) {
-            $updateData['avatar_url'] = $request->avatar_url;
+            $updateData['avatar_url'] = Purifier::clean($request->avatar_url);
         }
 
         $user->update($updateData);
 
         return response()->json([
             'message' => 'Profile updated successfully!',
-            'user' => $user->only(['id', 'username', 'email', 'avatar_url', 'role']), // Sertakan role juga
+            'user' => $user->only(['id', 'username', 'email', 'avatar_url', 'role']),
         ], Response::HTTP_OK);
     }
 

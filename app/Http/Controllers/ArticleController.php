@@ -8,8 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests; // Untuk policy
-use OpenApi\Annotations as OA; // Untuk Swagger
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests; 
+use OpenApi\Annotations as OA; 
+use Mews\Purifier\Facades\Purifier;
 
 /**
  * @OA\Tag(
@@ -176,7 +177,6 @@ class ArticleController extends Controller
                 );
             }
         }
-        
 
         $request->validate([
             'title' => 'required|string|max:255',
@@ -216,10 +216,15 @@ class ArticleController extends Controller
             }
         }
 
+        $sanitizedTitle = Purifier::clean($request->title);
+        $sanitizedCategory = Purifier::clean($request->category);
+        $sanitizedContent = Purifier::clean($request->content);
+        $sanitizedAuthorName = Purifier::clean($request->author_name);
+
         $article = Article::create([
-            'title' => $request->title,
-            'category' => $request->category,
-            'content' => $request->content,
+            'title' => $sanitizedTitle,
+            'category' => $sanitizedCategory,
+            'content' => $sanitizedContent,
             'images' => $imagePaths,
             'status' => $articleStatus,
             'author_id' => $authorId,
@@ -311,6 +316,12 @@ class ArticleController extends Controller
         }
 
         $updateData = $request->only(['title', 'category', 'content', 'status', 'author_name', 'published_at']);
+        foreach ($updateData as $key => $value) {
+            if (is_string($value)) { 
+                $updateData[$key] = Purifier::clean($value);
+            }
+        }
+
         $updateData['images'] = $imagePaths;
 
         // Set published_at jika status diubah menjadi published dan published_at masih null

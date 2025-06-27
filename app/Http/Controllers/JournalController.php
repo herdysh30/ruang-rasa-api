@@ -11,6 +11,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use OpenApi\Annotations as OA;
 use Illuminate\Validation\ValidationException;
+use Mews\Purifier\Facades\Purifier;
 
 
 /**
@@ -143,9 +144,12 @@ class JournalController extends Controller
             }
         }
 
+        $sanitizedCategory = Purifier::clean($request->category);
+        $sanitizedContent = Purifier::clean($request->content);
+
         $journal = Journal::create([
-            'category' => $request->category,
-            'content' => $request->content,
+            'category' => $sanitizedCategory,
+            'content' => $sanitizedContent,
             'status' => $request->status ?? 'published',
             'images' => $imagePaths,
             'related_count' => 0,
@@ -324,10 +328,10 @@ class JournalController extends Controller
 
         $updateData = [];
         if ($request->has('category')) {
-            $updateData['category'] = $request->category;
+            $updateData['category'] = Purifier::clean($request->category);
         }
         if ($request->has('content')) {
-            $updateData['content'] = $request->content;
+            $updateData['content'] = Purifier::clean($request->content);
         }
         $updateData['images'] = $imagePaths;
 
