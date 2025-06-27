@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Journal;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use OpenApi\Annotations as OA;
 
 /**
@@ -17,6 +20,8 @@ use OpenApi\Annotations as OA;
  */
 class AuthController extends Controller
 {
+
+    use AuthorizesRequests;
     /**
      * @OA\Post(
      * path="/register",
@@ -207,5 +212,115 @@ class AuthController extends Controller
         return response()->json([
             'user' => $request->user()->only(['id', 'username', 'email', 'avatar_url']),
         ], 200);
+    }
+
+    /**
+     * Update the authenticated user's profile information.
+     *
+     * @OA\Put(
+     * path="/user/profile",
+     * operationId="updateUserProfile",
+     * tags={"Users"},
+     * summary="Update authenticated user's profile",
+     * description="Allows the logged-in user to update their username (if not generated randomly) and avatar URL. If username is changed via this endpoint, username_change_count is not affected unless generated via /user/generate-username.",
+     * security={{"bearerAuth": {}}},
+     * @OA\RequestBody(
+     * required=true,
+     * @OA\JsonContent(
+     * @OA\Property(property="username", type="string", nullable=true, description="New username. Must be unique.", example="new_user_name"),
+     * @OA\Property(property="avatar_url", type="string", nullable=true, format="url", description="New avatar URL (e.g., from Dicebear).", example="https://api.dicebear.com/8.x/pixel-art/svg?seed=new")
+     * )
+     * ),
+     * @OA\Response(response=200, description="Profile updated successfully", @OA\JsonContent(ref="#/components/schemas/User")),
+     * @OA\Response(response=401, description="Unauthenticated"),
+     * @OA\Response(response=403, description="Forbidden (not authorized)",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Anda tidak memiliki izin untuk mengubah profil pengguna ini.")
+     * )
+     * ),
+     * @OA\Response(response=422, description="Validation error")
+     * )
+     */
+    public function updateProfile(Request $request)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $this->authorize('update', $user);
+
+        $request->validate([
+            'username' => ['sometimes', 'string', 'max:255', 'unique:users,username,' . $user->id], // Unique kecuali ID sendiri
+            'avatar_url' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        $updateData = [];
+        if ($request->has('username')) {
+            $updateData['username'] = $request->username;
+        }
+        if ($request->has('avatar_url')) {
+            $updateData['avatar_url'] = $request->avatar_url;
+        }
+
+        $user->update($updateData);
+
+        return response()->json([
+            'message' => 'Profile updated successfully!',
+            'user' => $user->only(['id', 'username', 'email', 'avatar_url', 'role']), // Sertakan role juga
+        ], Response::HTTP_OK);
+    }
+
+    /**
+     * Generate a new random username for the authenticated user (1 free change).
+     *
+     * @OA\Post(
+     * path="/user/generate-username",
+     * operationId="generateNewUsername",
+     * tags={"Users"},
+     * summary="Generate a new random username (1 free change)",
+     * description="Allows the logged-in user to generate a new random username. This feature is free once. Subsequent changes require payment (not implemented yet). Increments username_change_count.",
+     * security={{"bearerAuth": {}}},
+     * @OA\Response(response=200, description="Username generated successfully", @OA\JsonContent(ref="#/components/schemas/User")),
+     * @OA\Response(response=401, description="Unauthenticated"),
+     * @OA\Response(response=403, description="Forbidden (Free change limit reached or not authorized)", 
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Anda telah mencapai batas maksimal ganti username gratis. Fitur ini selanjutnya berbayar.")
+     * )
+     * )
+     * )
+     */
+    public function generateNewUsername(Request $request)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $this->authorize('generateNewUsername', $user);
+
+        $freeChangeLimit = 1;
+        if ($user->username_change_count >= $freeChangeLimit) {
+            // Implementasi pembayaran di sini jika sudah ada
+            return response()->json(
+                ['message' => 'Anda telah mencapai batas maksimal ganti username gratis. Fitur ini selanjutnya berbayar.'],
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
+        // Generate username baru (simulasi Dicebear, tapi di backend)
+        $newUsernameSeed = uniqid(); // Contoh seed unik
+        $newRandomUsername = 'Anon-' . substr(md5($newUsernameSeed), 0, 8); // Contoh format username
+
+        // Pastikan username yang digenerate unik
+        $i = 0;
+        while (User::where('username', $newRandomUsername)->exists()) {
+            $newRandomUsername = 'Anon-' . substr(md5(uniqid() . $i++), 0, 8);
+        }
+
+        $user->username = $newRandomUsername;
+        $user->increment('username_change_count');
+        $user->save();
+
+        return response()->json([
+            'message' => 'Username generated successfully!',
+            'user' => $user->only(['id', 'username', 'email', 'avatar_url', 'role', 'username_change_count']),
+        ], Response::HTTP_OK);
     }
 }

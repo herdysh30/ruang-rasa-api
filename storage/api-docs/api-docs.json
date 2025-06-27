@@ -854,6 +854,126 @@
                 ]
             }
         },
+        "/user/profile": {
+            "put": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update authenticated user's profile",
+                "description": "Allows the logged-in user to update their username (if not generated randomly) and avatar URL. If username is changed via this endpoint, username_change_count is not affected unless generated via /user/generate-username.",
+                "operationId": "updateUserProfile",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "username": {
+                                        "description": "New username. Must be unique.",
+                                        "type": "string",
+                                        "example": "new_user_name",
+                                        "nullable": true
+                                    },
+                                    "avatar_url": {
+                                        "description": "New avatar URL (e.g., from Dicebear).",
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://api.dicebear.com/8.x/pixel-art/svg?seed=new",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (not authorized)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda tidak memiliki izin untuk mengubah profil pengguna ini."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/user/generate-username": {
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Generate a new random username (1 free change)",
+                "description": "Allows the logged-in user to generate a new random username. This feature is free once. Subsequent changes require payment (not implemented yet). Increments username_change_count.",
+                "operationId": "generateNewUsername",
+                "responses": {
+                    "200": {
+                        "description": "Username generated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (Free change limit reached or not authorized)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda telah mencapai batas maksimal ganti username gratis. Fitur ini selanjutnya berbayar."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/{commentableType}/{id}/comments": {
             "post": {
                 "tags": [
@@ -3356,7 +3476,7 @@
             },
             "User": {
                 "title": "User",
-                "description": "User model schema used in authentication responses",
+                "description": "User model",
                 "properties": {
                     "id": {
                         "type": "integer",
@@ -3365,7 +3485,13 @@
                     },
                     "username": {
                         "type": "string",
-                        "example": "john_doe"
+                        "example": "johndoe"
+                    },
+                    "username_change_count": {
+                        "description": "Number of times user has changed username.",
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 0
                     },
                     "email": {
                         "type": "string",
@@ -3374,16 +3500,28 @@
                     },
                     "avatar_url": {
                         "type": "string",
-                        "example": "https:\\/\\/api.dicebear.com\\/8.x\\/pixel-art\\/svg?seed=john_doe",
+                        "example": "https://api.dicebear.com/8.x/pixel-art/svg?seed=johndoe",
                         "nullable": true
                     },
                     "role": {
                         "type": "string",
                         "enum": [
-                            "admin",
-                            "user"
+                            "user",
+                            "admin"
                         ],
                         "example": "user"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-01-01T12:00:00.000000Z"
                     }
                 },
                 "type": "object"
@@ -3434,12 +3572,12 @@
             "description": "API Endpoints for Shares"
         },
         {
-            "name": "Reports",
-            "description": "Reports"
-        },
-        {
             "name": "Users",
             "description": "Users"
+        },
+        {
+            "name": "Reports",
+            "description": "Reports"
         }
     ]
 }

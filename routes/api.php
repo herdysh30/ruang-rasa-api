@@ -44,7 +44,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
-    
+    Route::put('/user/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/user/generate-username', [AuthController::class, 'generateNewUsername']);
+
     Route::apiResource('journals', JournalController::class)->except(['index', 'show', 'store']);
 
     Route::post('{likableType}/{id}/toggle-like', [RelatedController::class, 'toggleLike']);
