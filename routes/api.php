@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('journals', [JournalController::class, 'index'])->middleware('optional_auth');
 Route::get('journals/{id}', [JournalController::class, 'show'])->middleware('optional_auth');
-Route::post('journals', [JournalController::class, 'store'])->middleware('optional_auth');
+Route::post('journals', [JournalController::class, 'store'])->middleware('optional_auth', 'throttle:post-journal');
 Route::get('journals/filter', [JournalController::class, 'filterByCategory']);
 Route::get('journals/categories', [JournalController::class, 'getCategories']);
 
@@ -54,7 +54,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('users/{userId}/liked-journals', [RelatedController::class, 'getLikedJournalsByUser']);
     Route::get('journals/{journalId}/likers', [RelatedController::class, 'getJournalLikers']);
 
-    Route::post('{commentableType}/{id}/comments', [CommentController::class, 'store']);
+    Route::post('{commentableType}/{id}/comments', [CommentController::class, 'store'])-> middleware('throttle:post-comment');
     Route::put('comments/{id}', [CommentController::class, 'update']); 
     Route::delete('comments/{id}', [CommentController::class, 'destroy']);
 
@@ -62,7 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('users/{userId}/reposted-journals', [RepostController::class, 'getRepostedJournalsByUser']);
     Route::get('journals/{journalId}/reposters', [RepostController::class, 'getJournalReposters']);
 
-    Route::post('articles', [ArticleController::class, 'store']);
+    Route::post('articles', [ArticleController::class, 'store'])->middleware('throttle:post-article');;
 
     Route::apiResource('articles', ArticleController::class)->except(['index', 'show', 'store']);
 
