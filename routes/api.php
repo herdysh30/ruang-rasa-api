@@ -46,6 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::put('/user/profile', [AuthController::class, 'updateProfile']);
     Route::post('/user/generate-username', [AuthController::class, 'generateNewUsername']);
+    Route::put('/user/password', [AuthController::class, 'changePassword']);
 
     Route::apiResource('journals', JournalController::class)->except(['index', 'show', 'store']);
 

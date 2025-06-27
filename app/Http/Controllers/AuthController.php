@@ -323,4 +323,67 @@ class AuthController extends Controller
             'user' => $user->only(['id', 'username', 'email', 'avatar_url', 'role', 'username_change_count']),
         ], Response::HTTP_OK);
     }
+
+    /**
+     * Change the authenticated user's password.
+     *
+     * @OA\Put(
+     * path="/user/password",
+     * operationId="changeUserPassword",
+     * tags={"Users"},
+     * summary="Change authenticated user's password",
+     * description="Allows the logged-in user to change their password. Requires verification of the current password and new password confirmation.",
+     * security={{"bearerAuth": {}}},
+     * @OA\RequestBody(
+     * required=true,
+     * @OA\JsonContent(
+     * @OA\Property(property="current_password", type="string", format="password", description="User's current password."),
+     * @OA\Property(property="password", type="string", format="password", minLength=8, description="User's new password."),
+     * @OA\Property(property="password_confirmation", type="string", format="password", minLength=8, description="Confirmation of the new password. Must match 'password' field.")
+     * )
+     * ),
+     * @OA\Response(response=200, description="Password changed successfully",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Password changed successfully!")
+     * )
+     * ),
+     * @OA\Response(response=401, description="Unauthenticated"),
+     * @OA\Response(response=403, description="Forbidden (not authorized)",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="Anda tidak memiliki izin untuk mengubah kata sandi pengguna ini.")
+     * )
+     * ),
+     * @OA\Response(response=422, description="Validation error",
+     * @OA\JsonContent(
+     * @OA\Property(property="message", type="string", example="The given data was invalid."),
+     * @OA\Property(property="errors", type="object")
+     * )
+     * )
+     * )
+     */
+    public function changePassword(Request $request)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $this->authorize('update', $user); 
+
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'], // 'confirmed' butuh password_confirmation
+        ]);
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['Kata sandi saat ini tidak cocok.'],
+            ]);
+        }
+
+        // Perbarui kata sandi
+        $user->forceFill([
+            'password' => Hash::make($request->password),
+        ])->save();
+
+        return response()->json(['message' => 'Password changed successfully!'], Response::HTTP_OK);
+    }
 }
