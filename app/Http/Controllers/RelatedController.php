@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Journal;
+use App\Models\Article;
 use App\Models\Related;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,97 +20,107 @@ use OpenApi\Annotations as OA;
 class RelatedController extends Controller
 {
     /**
+     * Store or delete a 'related' (like) entry for a resource (Journal or Article).
+     *
      * @OA\Post(
-     * path="/journals/{id}/toggle-like",
-     * operationId="toggleJournalLike",
-     * tags={"Related", "Journals"},
-     * summary="Like or unlike a journal entry",
-     * description="Allows a logged-in user to like or unlike a specific journal entry. Toggles the like status (increments/decrements related_count).",
-     * security={{"bearerAuth": {}}}, 
+     * path="/{likableType}/{id}/toggle-like", 
+     * operationId="toggleResourceLike",
+     * tags={"Related"},
+     * summary="Like or unlike a resource (Journal or Article)",
+     * description="Allows a logged-in user to like or unlike a specific journal or article. Toggles the like status (increments/decrements related_count on the likable resource).",
+     * security={{"bearerAuth": {}}},
+     * @OA\Parameter(
+     * name="likableType",
+     * in="path",
+     * required=true,
+     * description="Type of resource (e.g., 'journals', 'articles')",
+     * @OA\Schema(type="string", enum={"journals", "articles"})
+     * ),
      * @OA\Parameter(
      * name="id",
      * in="path",
      * required=true,
-     * description="ID of the journal to like/unlike",
+     * description="ID of the resource to like/unlike",
      * @OA\Schema(type="integer")
      * ),
      * @OA\Response(
      * response=200,
-     * description="Journal unliked successfully",
+     * description="Resource unliked successfully",
      * @OA\JsonContent(
-     * @OA\Property(property="message", type="string", example="Journal unliked successfully."),
-     * @OA\Property(property="journal_id", type="integer", example=1),
+     * @OA\Property(property="message", type="string", example="Journal/Article unliked successfully."),
+     * @OA\Property(property="likable_id", type="integer", example=1),
      * @OA\Property(property="related_count", type="integer", example=9)
      * )
      * ),
      * @OA\Response(
      * response=201,
-     * description="Journal liked successfully",
+     * description="Resource liked successfully",
      * @OA\JsonContent(
-     * @OA\Property(property="message", type="string", example="Journal liked successfully."),
-     * @OA\Property(property="journal_id", type="integer", example=1),
+     * @OA\Property(property="message", type="string", example="Journal/Article liked successfully."),
+     * @OA\Property(property="likable_id", type="integer", example=1),
      * @OA\Property(property="related_count", type="integer", example=10)
      * )
      * ),
      * @OA\Response(
      * response=401,
-     * description="Unauthenticated",
-     * @OA\JsonContent(
-     * @OA\Property(property="message", type="string", example="Anda harus login untuk mengakses ini.")
-     * )
-     * ),
+     * description="Unauthenticated"),
      * @OA\Response(
      * response=404,
-     * description="Journal not found",
+     * description="Resource not found",
      * @OA\JsonContent(
-     * @OA\Property(property="message", type="string", example="Journal not found.")
+     * @OA\Property(property="message", type="string", example="Resource not found.")
      * )
      * )
      * )
      */
-    public function toggleLike(Request $request, $journalId)
+    public function toggleLike(Request $request, string $likableType, $id) // <-- Perbarui parameter
     {
-        // 1. Pastikan pengguna sudah login
-        // (Middleware 'auth:sanctum' akan menangani ini, tapi check di sini untuk klarifikasi respons)
         if (!Auth::check()) {
             return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
         }
 
-        // 2. Cari jurnal berdasarkan ID
-        $journal = Journal::find($journalId);
+        $userId = Auth::id();
 
-        if (!$journal) {
-            return response()->json(['message' => 'Journal not found.'], Response::HTTP_NOT_FOUND);
+        // Tentukan model yang tepat berdasarkan likableType
+        $modelClass = null;
+        if ($likableType === 'journals') {
+            $modelClass = Journal::class;
+        } elseif ($likableType === 'articles') {
+            $modelClass = Article::class;
+        } else {
+            return response()->json(['message' => 'Invalid likable type.'], Response::HTTP_BAD_REQUEST);
         }
 
-        $userId = Auth::id(); // Dapatkan ID user yang sedang login
+        $likable = $modelClass::find($id); // Temukan jurnal atau artikel
+        if (!$likable) {
+            return response()->json(['message' => ucfirst($likableType) . ' not found.'], Response::HTTP_NOT_FOUND);
+        }
 
-        // 3. Cek apakah user sudah pernah like jurnal ini
-        $existingLike = Related::where('journal_id', $journalId)
+        // Cek apakah user sudah pernah like resource ini
+        $existingLike = Related::where('likable_id', $id)
+            ->where('likable_type', $modelClass)
             ->where('user_id', $userId)
             ->first();
 
         if ($existingLike) {
-            // Jika sudah ada like (berarti user ingin unlike)
-            $existingLike->delete(); // Hapus entri like
-            $journal->decrement('related_count'); // Kurangi counter
-            $message = 'Journal unliked successfully.';
-            $status = Response::HTTP_OK; // 200 OK
+            $existingLike->delete();
+            $likable->decrement('related_count'); // Pastikan kedua model (Journal & Article) punya related_count
+            $message = ucfirst($likableType) . ' unliked successfully.';
+            $status = Response::HTTP_OK;
         } else {
-            // Jika belum ada like (berarti user ingin like)
             Related::create([
-                'journal_id' => $journalId,
+                'likable_id' => $id,
+                'likable_type' => $modelClass, // Simpan nama kelas model
                 'user_id' => $userId,
             ]);
-            $journal->increment('related_count'); // Tambah counter
-            $message = 'Journal liked successfully.';
-            $status = Response::HTTP_CREATED; // 201 Created untuk like baru
+            $likable->increment('related_count');
+            $message = ucfirst($likableType) . ' liked successfully.';
+            $status = Response::HTTP_CREATED;
         }
 
-        // 4. Update journal (penting untuk menyimpan related_count)
-        $journal->save();
+        $likable->save(); // Simpan perubahan related_count
 
-        return response()->json(['message' => $message, 'journal_id' => $journal->id, 'related_count' => $journal->related_count], $status);
+        return response()->json(['message' => $message, 'likable_id' => $likable->id, 'related_count' => $likable->related_count], $status);
     }
 
     /**

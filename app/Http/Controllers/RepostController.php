@@ -116,7 +116,7 @@ class RepostController extends Controller
      * @OA\Get(
      * path="/users/{userId}/reposted-journals",
      * operationId="getRepostedJournalsByUser",
-     * tags={"Interactions", "Users"},
+     * tags={"Repost", "Users"},
      * summary="Get all journals reposted by a specific user",
      * description="Retrieves a list of journal entries that a specific user has reposted. Accessible by the user themselves or an admin.",
      * security={{"bearerAuth": {}}}, 
@@ -195,7 +195,7 @@ class RepostController extends Controller
      * @OA\Get(
      * path="/journals/{journalId}/reposters",
      * operationId="getJournalReposters",
-     * tags={"Interactions", "Journals"},
+     * tags={"Repost", "Journals"},
      * summary="Get all users who reposted a specific journal",
      * description="Retrieves a list of users who reposted a specific journal entry. Accessible by the journal owner or an admin.",
      * security={{"bearerAuth": {}}},

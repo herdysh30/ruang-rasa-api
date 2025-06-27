@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Journal;
+use App\Models\Article;
 use App\Models\Comment;
 use App\Models\Report;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -27,17 +28,24 @@ class CommentController extends Controller
      * Store a new comment or a reply to an existing comment.
      *
      * @OA\Post(
-     * path="/journals/{journalId}/comments",
+     * path="/{commentableType}/{id}/comments",
      * operationId="storeComment",
-     * tags={"Comments", "Journals"},
-     * summary="Add a new comment to a journal or reply to another comment",
-     * description="Allows a logged-in user to add a new comment to a journal or reply to an existing comment. Supports optional image uploads.",
+     * tags={"Comments"},
+     * summary="Add a new comment to a resource (Journal or Article) or reply to another comment",
+     * description="Allows a logged-in user to add a new comment to a specific journal or article, or reply to an existing comment. Supports optional image uploads. Increments resource's comment_count.",
      * security={{"bearerAuth": {}}},
      * @OA\Parameter(
-     * name="journalId",
+     * name="commentableType",
      * in="path",
      * required=true,
-     * description="ID of the journal to comment on",
+     * description="Type of resource (e.g., 'journals', 'articles')",
+     * @OA\Schema(type="string", enum={"journals", "articles"})
+     * ),
+     * @OA\Parameter(
+     * name="id",
+     * in="path",
+     * required=true,
+     * description="ID of the resource to comment on",
      * @OA\Schema(type="integer")
      * ),
      * @OA\RequestBody(
@@ -45,9 +53,9 @@ class CommentController extends Controller
      * @OA\MediaType(
      * mediaType="multipart/form-data",
      * @OA\Schema(
-     * @OA\Property(property="comment", type="string", description="The comment text.", minLength=3),
+     * @OA\Property(property="comment", type="string", description="The comment text.", minLength=3, example="Komentar saya untuk artikel ini."),
      * @OA\Property(property="images[]", type="array", @OA\Items(type="string", format="binary"), description="Optional array of image files for the comment.", nullable=true),
-     * @OA\Property(property="parent_id", type="integer", nullable=true, description="ID of the parent comment if this is a reply."),
+     * @OA\Property(property="parent_id", type="integer", nullable=true, description="ID of the parent comment if this is a reply.", example=1),
      * )
      * )
      * ),
@@ -58,16 +66,12 @@ class CommentController extends Controller
      * ),
      * @OA\Response(
      * response=401,
-     * description="Unauthenticated",
-     * @OA\JsonContent(
-     * @OA\Property(property="message", type="string", example="Anda harus login untuk mengakses ini.")
-     * )
-     * ),
+     * description="Unauthenticated"),
      * @OA\Response(
      * response=404,
-     * description="Journal or parent comment not found",
+     * description="Resource or parent comment not found",
      * @OA\JsonContent(
-     * @OA\Property(property="message", type="string", example="Journal not found.")
+     * @OA\Property(property="message", type="string", example="Resource/Parent comment not found.")
      * )
      * ),
      * @OA\Response(
@@ -80,21 +84,44 @@ class CommentController extends Controller
      * )
      * )
      */
-    public function store(Request $request, $journalId)
+    public function store(Request $request, string $commentableType, $id)
     {
         $request->validate([
             'comment' => 'required|string|min:3',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'parent_id' => 'nullable|exists:comments,id', 
+            'parent_id' => 'nullable|exists:comments,id',
         ]);
 
-        $journal = Journal::find($journalId);
-        if (!$journal) {
-            return response()->json(['message' => 'Journal not found.'], Response::HTTP_NOT_FOUND);
+        $modelClass = null;
+        if ($commentableType === 'journals') {
+            $modelClass = Journal::class;
+        } elseif ($commentableType === 'articles') {
+            $modelClass = Article::class;
+        } else {
+            return response()->json(['message' => 'Invalid commentable type.'], Response::HTTP_BAD_REQUEST);
         }
 
-        // Handle image uploads for the comment
+        $commentable = $modelClass::find($id); 
+        if (!$commentable) {
+            return response()->json(['message' => ucfirst($commentableType) . ' not found.'], Response::HTTP_NOT_FOUND);
+        }
+
+        if ($request->has('parent_id') && $request->parent_id !== null) {
+            $parentComment = Comment::find($request->parent_id);
+
+            if (
+                !$parentComment ||
+                $parentComment->commentable_id !== $commentable->id ||
+                $parentComment->commentable_type !== $modelClass
+            )
+            {
+                throw ValidationException::withMessages([
+                    'parent_id' => ['Parent comment must belong to the same resource.']
+                ]);
+            }
+        }
+
         $imagePaths = [];
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
@@ -108,17 +135,17 @@ class CommentController extends Controller
         }
 
         $comment = Comment::create([
-            'journal_id' => $journalId,
+            'commentable_id' => $id,
+            'commentable_type' => $modelClass,
             'user_id' => Auth::id(),
             'comment' => $request->comment,
             'images' => $imagePaths,
             'parent_id' => $request->parent_id,
         ]);
 
-        $journal->increment('comment_count'); 
-        $journal->save();
+        $commentable->increment('comment_count');
+        $commentable->save();
 
-        // Eager load user relasi untuk respons
         $comment->load(['user', 'replies']);
         if ($comment->parent_id) {
             $comment->load('parent.user');
@@ -130,7 +157,7 @@ class CommentController extends Controller
     /**
      * Update an existing comment.
      *
-     * @OA\POST(
+     * @OA\PUT(
      * path="/comments/{id}",
      * operationId="updateComment",
      * tags={"Comments"},
@@ -195,8 +222,7 @@ class CommentController extends Controller
             return response()->json(['message' => 'Comment not found.'], Response::HTTP_NOT_FOUND);
         }
 
-        // Otorisasi: Hanya pemilik komentar yang bisa mengupdate
-        $this->authorize('update', $comment);
+        $this->authorize('update', $comment); 
 
         $request->validate([
             'comment' => 'sometimes|string|min:3',
@@ -208,7 +234,6 @@ class CommentController extends Controller
         $existingImages = $comment->images ?? [];
         $imagePaths = $existingImages;
 
-        // Handle new image uploads
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $path = $image->store('comments_images', 'public');
@@ -218,7 +243,6 @@ class CommentController extends Controller
             }
         }
 
-        // Handle image deletions
         if ($request->has('images_to_delete')) {
             $imagesToDelete = $request->images_to_delete;
             foreach ($imagesToDelete as $imageToDelete) {
@@ -229,7 +253,7 @@ class CommentController extends Controller
                     $imagePaths = array_filter($imagePaths, fn($path) => $path !== $imageToDelete);
                 }
             }
-            $imagePaths = array_values($imagePaths); 
+            $imagePaths = array_values($imagePaths);
         }
 
         $updateData = [];
@@ -240,17 +264,19 @@ class CommentController extends Controller
 
         $comment->update($updateData);
 
-        $comment->load('user'); 
+        $comment->load('user');
         return response()->json($comment, Response::HTTP_OK);
     }
 
     /**
+     * Delete an existing comment.
+     *
      * @OA\Delete(
      * path="/comments/{id}",
      * operationId="deleteComment",
      * tags={"Comments"},
      * summary="Delete an existing comment",
-     * description="Allows the owner of a comment or an admin to delete it. Decrements journal's comment_count. Deletes associated image files from storage.",
+     * description="Allows the owner of a comment or an admin to delete it. Decrements resource's comment_count. Deletes associated image files from storage.",
      * security={{"bearerAuth": {}}},
      * @OA\Parameter(
      * name="id",
@@ -294,9 +320,8 @@ class CommentController extends Controller
 
         $this->authorize('delete', $comment);
 
-        $journal = $comment->journal; // Dapatkan jurnal terkait untuk decrement counter
+        $commentable = $comment->commentable;
 
-        // Hapus gambar terkait komentar dari storage
         if ($comment->images) {
             foreach ($comment->images as $imagePath) {
                 if (Storage::disk('public')->exists($imagePath)) {
@@ -307,10 +332,9 @@ class CommentController extends Controller
 
         $comment->delete();
 
-        // Decrement comment_count di jurnal, pastikan jurnal tidak null
-        if ($journal) {
-            $journal->decrement('comment_count');
-            $journal->save();
+        if ($commentable) {
+            $commentable->decrement('comment_count');
+            $commentable->save();
         }
 
         return response()->json(['message' => 'Comment deleted successfully.'], Response::HTTP_OK);
@@ -324,7 +348,7 @@ class CommentController extends Controller
      * operationId="getCommentById",
      * tags={"Comments"},
      * summary="Get a single comment entry by ID",
-     * description="Returns a single comment entry based on its ID, with nested replies up to a certain depth. Accessible by anyone.",
+     * description="Returns a single comment entry based on its ID, with nested replies up to a certain depth. Includes its parent resource (journal or article) if loaded. Accessible by anyone.", 
      * @OA\Parameter(
      * name="id",
      * in="path",
@@ -352,8 +376,9 @@ class CommentController extends Controller
             'user',
             'parent.user',
             'replies' => function ($query) {
-                $query->with(['user', 'replies.user']); 
-            }
+                $query->with(['user', 'replies.user']);
+            },
+            'commentable'
         ])->find($id);
 
         if (!$comment) {
@@ -470,8 +495,12 @@ class CommentController extends Controller
 
         $report = new Report();
         $report->reason = $request->input('reason');
-        $report->comment_id = $comment->id; 
-        $report->journal_id = $comment->journal_id;
+        $report->comment_id = $comment->id;
+        if ($comment->commentable_type === Journal::class) {
+            $report->journal_id = $comment->commentable_id;
+        } else {
+            $report->journal_id = null;
+        }
         $report->save();
 
         return response()->json(['message' => 'Comment reported successfully'], Response::HTTP_OK);
