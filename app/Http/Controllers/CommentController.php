@@ -12,7 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
-use OpenApi\Annotations as OA; // Pastikan ini diimpor
+use OpenApi\Annotations as OA; 
+use Mews\Purifier\Facades\Purifier;
 
 /**
  * @OA\Tag(
@@ -122,6 +123,8 @@ class CommentController extends Controller
             }
         }
 
+        $sanitizedComment = Purifier::clean($request->comment);
+
         $imagePaths = [];
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
@@ -138,7 +141,7 @@ class CommentController extends Controller
             'commentable_id' => $id,
             'commentable_type' => $modelClass,
             'user_id' => Auth::id(),
-            'comment' => $request->comment,
+            'comment' => $sanitizedComment,
             'images' => $imagePaths,
             'parent_id' => $request->parent_id,
         ]);
@@ -258,7 +261,7 @@ class CommentController extends Controller
 
         $updateData = [];
         if ($request->has('comment')) {
-            $updateData['comment'] = $request->comment;
+            $updateData['comment'] = Purifier::clean($request->comment);
         }
         $updateData['images'] = $imagePaths;
 
