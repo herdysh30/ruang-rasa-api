@@ -13,12 +13,15 @@ use OpenApi\Annotations as OA;
  * @OA\Schema(
  * schema="User",
  * title="User",
- * description="User model schema used in authentication responses",
+ * description="User model",
  * @OA\Property(property="id", type="integer", readOnly=true, example=1),
- * @OA\Property(property="username", type="string", example="john_doe"),
+ * @OA\Property(property="username", type="string", example="johndoe"),
+ * @OA\Property(property="username_change_count", type="integer", readOnly=true, example=0, description="Number of times user has changed username."), 
  * @OA\Property(property="email", type="string", format="email", example="john.doe@example.com"),
- * @OA\Property(property="avatar_url", type="string", nullable=true, example="https:\/\/api.dicebear.com\/8.x\/pixel-art\/svg?seed=john_doe"),
- * @OA\Property(property="role", type="string", example="user", enum={"admin", "user"}),
+ * @OA\Property(property="avatar_url", type="string", nullable=true, example="https://api.dicebear.com/8.x/pixel-art/svg?seed=johndoe"),
+ * @OA\Property(property="role", type="string", example="user", enum={"user", "admin"}),
+ * @OA\Property(property="created_at", type="string", format="date-time", readOnly=true, example="2023-01-01T12:00:00.000000Z"),
+ * @OA\Property(property="updated_at", type="string", format="date-time", readOnly=true, example="2023-01-01T12:00:00.000000Z"),
  * )
  */
 class User extends Authenticatable
@@ -33,6 +36,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'username',
+        'username_change_count',
         'email',
         'role',
         'password',
