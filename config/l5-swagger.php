@@ -8,7 +8,7 @@ return [
                 'title' => 'Ruang Rasa',
                 'description' => 'API documentation for the anonymous student digital board application.', 
                 'version' => '1.0.0', 
-                'server' => env('APP_URL', 'http://localhost:8000') . '/api',
+                'server' => env('APP_URL', 'http://127.0.0.1:8000') . '/api',
             ],
 
             'routes' => [
@@ -18,6 +18,7 @@ return [
                 'api' => 'api/documentation',
             ],
             'paths' => [
+                'base' => 'api',
                 /*
                  * Edit to include full URL in ui for assets
                  */
@@ -325,7 +326,7 @@ return [
          * Constants which can be used in annotations
          */
         'constants' => [
-            'L5_SWAGGER_CONST_HOST' => env('APP_URL', 'http://localhost:8000') . '/api',
+            'L5_SWAGGER_CONST_HOST' => env('APP_URL', 'http://127.0.0.1:8000') . '/api',
         ],
     ],
 ];

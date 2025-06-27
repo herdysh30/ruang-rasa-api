@@ -73,13 +73,13 @@ class Journal extends Model
 
     public function related()
     {
-        return $this->hasMany(Related::class);
+        return $this->morphMany(Related::class, 'likable');
     }
 
     // Relasi dengan tabel comments
     public function comments()
     {
-        return $this->hasMany(Comment::class);
+        return $this->morphMany(Comment::class, 'commentable');
     }
 
     // Relasi dengan tabel reposts

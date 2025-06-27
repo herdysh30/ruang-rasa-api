@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  * title="Comment",
  * description="Comment model",
  * @OA\Property(property="id", type="integer", readOnly=true, example=1),
- * @OA\Property(property="journal_id", type="integer", example=1, description="ID of the journal this comment belongs to."),
+ * @OA\Property(property="commentable_id", type="integer", example=1, description="ID of the resource this comment belongs to (journal or article)."),
+ * @OA\Property(property="commentable_type", type="string", example="App\\Models\\Journal", description="Type of the commentable resource (e.g., 'App\\Models\\Journal', 'App\\Models\\Article')."), 
  * @OA\Property(property="comment", type="string", example="Jurnal ini sangat relevan dengan perasaanku."),
  * @OA\Property(property="images", type="array", @OA\Items(type="string"), nullable=true, example={"comments_images/abc.png"}),
  * @OA\Property(property="parent_id", type="integer", nullable=true, example=10, description="ID of the parent comment if this is a reply."),
@@ -23,7 +24,8 @@ use Illuminate\Database\Eloquent\Model;
  * property="replies",
  * type="array",
  * @OA\Items(ref="#/components/schemas/Comment"),
- * description="Direct replies to this comment (eager loaded)."
+ * description="Direct replies to this comment (eager loaded).",
+ * example={ { "id": 11, "comment": "Balasan pertama.", "user_id": 2, "commentable_id": 1, "commentable_type": "App\\Models\\Journal", "parent_id": 1, "created_at": "2023-01-01T12:05:00.000000Z", "updated_at": "2023-01-01T12:05:00.000000Z", "user": { "id": 2, "username": "jane_doe" }, "replies": {} } }
  * ),
  * )
  */
@@ -32,7 +34,8 @@ class Comment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'journal_id',
+        'commentable_id',
+        'commentable_type',
         'comment',
         'images',
         'parent_id',
@@ -43,9 +46,9 @@ class Comment extends Model
         'images' => 'array', 
     ];
 
-    public function journal()
+    public function commentable()
     {
-        return $this->belongsTo(Journal::class);
+        return $this->morphTo();
     }
 
     public function user()

@@ -10,11 +10,563 @@
     },
     "servers": [
         {
-            "url": "http://localhost/api",
+            "url": "http://127.0.0.1:8000/api",
             "description": "Main API Server"
+        },
+        {
+            "url": "api"
         }
     ],
     "paths": {
+        "/articles": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Get list of all published articles",
+                "description": "Returns a list of all articles in 'Pojok Tenang' section that are published. Accessible by anyone.",
+                "operationId": "getArticlesList",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Filter by article category.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Article"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Create a new article",
+                "description": "Creates a new article for 'Pojok Tenang' section. Only logged-in users can create articles. Logged-in non-admin users must have made at least 3 journals to post. Admin users are exempt from this limit. Articles by non-admins default to 'draft' status (requiring approval). Supports image uploads.",
+                "operationId": "storeArticle",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "description": "Title of the article.",
+                                        "type": "string",
+                                        "example": "Tips Jitu Mengatasi Stres"
+                                    },
+                                    "category": {
+                                        "description": "Category of the article (e.g., 'Manajemen Stres').",
+                                        "type": "string",
+                                        "example": "Manajemen Stres"
+                                    },
+                                    "content": {
+                                        "description": "Full content of the article.",
+                                        "type": "string",
+                                        "example": "Isi lengkap artikel tentang manajemen stres..."
+                                    },
+                                    "images[]": {
+                                        "description": "Optional array of image files for the article.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "description": "Status of the article. Admin can set freely, others default to 'draft'.",
+                                        "type": "string",
+                                        "default": "draft",
+                                        "enum": [
+                                            "draft",
+                                            "published",
+                                            "pulled"
+                                        ]
+                                    },
+                                    "author_name": {
+                                        "description": "Optional custom author name. If not provided, defaults to user's registered username.",
+                                        "type": "string",
+                                        "example": "Penulis Misterius",
+                                        "nullable": true
+                                    },
+                                    "published_at": {
+                                        "description": "Optional date-time for publishing. Only effective if status is 'published' and user is admin.",
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2023-01-01T10:00:00.000000Z",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Article created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Article"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (User has not met posting requirements)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Anda harus membuat setidaknya 3 jurnal terlebih dahulu sebelum dapat membuat artikel baru."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/articles": {
+            "get": {
+                "tags": [
+                    "Admin",
+                    "Articles"
+                ],
+                "summary": "Get a list of all articles (Admin Only)",
+                "description": "Retrieves a list of all articles, regardless of their status (draft, published, pulled). Accessible only by administrators.",
+                "operationId": "getAllArticlesForAdmin",
+                "responses": {
+                    "200": {
+                        "description": "Successfully retrieved all articles for admin",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Article"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (Admin role required)"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/articles/{id}": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Get a single published article by ID",
+                "description": "Returns a single article from 'Pojok Tenang' section. Only published articles are accessible. Increments views count.",
+                "operationId": "getArticleById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the article to retrieve",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Article"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Article not found or not published",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Article not found or not published."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Articles",
+                    "Admin"
+                ],
+                "summary": "Update an existing article (Author or Admin)",
+                "description": "Updates an existing article in 'Pojok Tenang' section. Only the author of the article or an administrator can perform this action. Supports image uploads and deletions.",
+                "operationId": "updateArticle",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the article to update",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "_method": {
+                                        "description": "Override method for PUT request",
+                                        "type": "string",
+                                        "default": "PUT",
+                                        "enum": [
+                                            "PUT"
+                                        ]
+                                    },
+                                    "title": {
+                                        "description": "Updated article title.",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "category": {
+                                        "description": "Updated article category.",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "content": {
+                                        "description": "Updated article content.",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "images[]": {
+                                        "description": "New image files to upload.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "images_to_delete[]": {
+                                        "description": "Array of image paths to delete.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "example": "article_images/file.jpg"
+                                        },
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "description": "Updated status of the article.",
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "published",
+                                            "pulled"
+                                        ],
+                                        "nullable": true
+                                    },
+                                    "author_name": {
+                                        "description": "Optional custom author name.",
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "published_at": {
+                                        "description": "Optional date-time for publishing.",
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Article updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Article"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (Not author or admin)"
+                    },
+                    "404": {
+                        "description": "Article not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Articles",
+                    "Admin"
+                ],
+                "summary": "Delete an article (Author or Admin)",
+                "description": "Deletes an article from 'Pojok Tenang' section. Only author or administrators can perform this action. Deletes associated image files.",
+                "operationId": "deleteArticle",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the article to delete",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Article deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Article deleted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (Admin role required)"
+                    },
+                    "404": {
+                        "description": "Article not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/articles/filter": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Filter article entries by category",
+                "description": "Returns a list of 'published' articles filtered by a specific category. Accessible by anyone.",
+                "operationId": "filterArticlesByCategory",
+                "parameters": [
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Category to filter articles by (e.g., 'Manajemen Stres')",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Article"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No articles found for this category or status",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "No articles found for this category."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/articles/categories": {
+            "get": {
+                "tags": [
+                    "Articles"
+                ],
+                "summary": "Get list of all unique article categories",
+                "description": "Returns a list of all unique categories used in articles. Accessible by anyone.",
+                "operationId": "getArticleCategories",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "example": "Manajemen Stres"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/articles/{id}/status": {
+            "put": {
+                "tags": [
+                    "Articles",
+                    "Admin"
+                ],
+                "summary": "Update the status of an article (Admin only)",
+                "description": "Changes the status of an article (e.g., from draft to published, or published to pulled). Only administrators can perform this action. Automatically sets 'published_at' if status changes to 'published' and it's null.",
+                "operationId": "updateArticleStatus",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the article to update status",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "status": {
+                                        "description": "New status for the article.",
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "pending_review",
+                                            "published",
+                                            "archived",
+                                            "pulled"
+                                        ],
+                                        "example": "published"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Article status updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Article"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden (Admin role required)"
+                    },
+                    "404": {
+                        "description": "Article not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/register": {
             "post": {
                 "tags": [
@@ -302,20 +854,32 @@
                 ]
             }
         },
-        "/journals/{journalId}/comments": {
+        "/{commentableType}/{id}/comments": {
             "post": {
                 "tags": [
-                    "Comments",
-                    "Journals"
+                    "Comments"
                 ],
-                "summary": "Add a new comment to a journal or reply to another comment",
-                "description": "Allows a logged-in user to add a new comment to a journal or reply to an existing comment. Supports optional image uploads.",
+                "summary": "Add a new comment to a resource (Journal or Article) or reply to another comment",
+                "description": "Allows a logged-in user to add a new comment to a specific journal or article, or reply to an existing comment. Supports optional image uploads. Increments resource's comment_count.",
                 "operationId": "storeComment",
                 "parameters": [
                     {
-                        "name": "journalId",
+                        "name": "commentableType",
                         "in": "path",
-                        "description": "ID of the journal to comment on",
+                        "description": "Type of resource (e.g., 'journals', 'articles')",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "journals",
+                                "articles"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the resource to comment on",
                         "required": true,
                         "schema": {
                             "type": "integer"
@@ -331,7 +895,8 @@
                                     "comment": {
                                         "description": "The comment text.",
                                         "type": "string",
-                                        "minLength": 3
+                                        "minLength": 3,
+                                        "example": "Komentar saya untuk artikel ini."
                                     },
                                     "images[]": {
                                         "description": "Optional array of image files for the comment.",
@@ -345,6 +910,7 @@
                                     "parent_id": {
                                         "description": "ID of the parent comment if this is a reply.",
                                         "type": "integer",
+                                        "example": 1,
                                         "nullable": true
                                     }
                                 },
@@ -365,30 +931,17 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Anda harus login untuk mengakses ini."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Unauthenticated"
                     },
                     "404": {
-                        "description": "Journal or parent comment not found",
+                        "description": "Resource or parent comment not found",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Journal not found."
+                                            "example": "Resource/Parent comment not found."
                                         }
                                     },
                                     "type": "object"
@@ -429,7 +982,7 @@
                     "Comments"
                 ],
                 "summary": "Get a single comment entry by ID",
-                "description": "Returns a single comment entry based on its ID, with nested replies up to a certain depth. Accessible by anyone.",
+                "description": "Returns a single comment entry based on its ID, with nested replies up to a certain depth. Includes its parent resource (journal or article) if loaded. Accessible by anyone.",
                 "operationId": "getCommentById",
                 "parameters": [
                     {
@@ -471,7 +1024,7 @@
                     }
                 }
             },
-            "post": {
+            "put": {
                 "tags": [
                     "Comments"
                 ],
@@ -609,7 +1162,7 @@
                     "Comments"
                 ],
                 "summary": "Delete an existing comment",
-                "description": "Allows the owner of a comment or an admin to delete it. Decrements journal's comment_count. Deletes associated image files from storage.",
+                "description": "Allows the owner of a comment or an admin to delete it. Decrements resource's comment_count. Deletes associated image files from storage.",
                 "operationId": "deleteComment",
                 "parameters": [
                     {
@@ -1717,20 +2270,32 @@
                 ]
             }
         },
-        "/journals/{id}/toggle-like": {
+        "/{likableType}/{id}/toggle-like": {
             "post": {
                 "tags": [
-                    "Related",
-                    "Journals"
+                    "Related"
                 ],
-                "summary": "Like or unlike a journal entry",
-                "description": "Allows a logged-in user to like or unlike a specific journal entry. Toggles the like status (increments/decrements related_count).",
-                "operationId": "toggleJournalLike",
+                "summary": "Like or unlike a resource (Journal or Article)",
+                "description": "Allows a logged-in user to like or unlike a specific journal or article. Toggles the like status (increments/decrements related_count on the likable resource).",
+                "operationId": "toggleResourceLike",
                 "parameters": [
+                    {
+                        "name": "likableType",
+                        "in": "path",
+                        "description": "Type of resource (e.g., 'journals', 'articles')",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "journals",
+                                "articles"
+                            ]
+                        }
+                    },
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "ID of the journal to like/unlike",
+                        "description": "ID of the resource to like/unlike",
                         "required": true,
                         "schema": {
                             "type": "integer"
@@ -1739,16 +2304,16 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Journal unliked successfully",
+                        "description": "Resource unliked successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Journal unliked successfully."
+                                            "example": "Journal/Article unliked successfully."
                                         },
-                                        "journal_id": {
+                                        "likable_id": {
                                             "type": "integer",
                                             "example": 1
                                         },
@@ -1763,16 +2328,16 @@
                         }
                     },
                     "201": {
-                        "description": "Journal liked successfully",
+                        "description": "Resource liked successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Journal liked successfully."
+                                            "example": "Journal/Article liked successfully."
                                         },
-                                        "journal_id": {
+                                        "likable_id": {
                                             "type": "integer",
                                             "example": 1
                                         },
@@ -1787,30 +2352,17 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Anda harus login untuk mengakses ini."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Unauthenticated"
                     },
                     "404": {
-                        "description": "Journal not found",
+                        "description": "Resource not found",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "example": "Journal not found."
+                                            "example": "Resource not found."
                                         }
                                     },
                                     "type": "object"
@@ -2364,6 +2916,96 @@
     },
     "components": {
         "schemas": {
+            "Article": {
+                "required": [
+                    "title",
+                    "category",
+                    "content"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 1
+                    },
+                    "author_id": {
+                        "description": "ID of the user who authored the article. Null if anonymous.",
+                        "type": "integer",
+                        "example": 1,
+                        "nullable": true
+                    },
+                    "author_name": {
+                        "description": "Display name of the author if author_id is null, or custom author name.",
+                        "type": "string",
+                        "example": "Tim Ruang Rasa",
+                        "nullable": true
+                    },
+                    "display_author_name": {
+                        "description": "Computed display author name (from author_id or author_name).",
+                        "type": "string",
+                        "readOnly": true,
+                        "example": "Tim Ruang Rasa"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Tips Menjaga Kesehatan Mental"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "Kesehatan Mental"
+                    },
+                    "content": {
+                        "type": "string",
+                        "example": "Ini adalah isi lengkap artikel tentang kesehatan mental..."
+                    },
+                    "images": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "article_images/image1.jpg",
+                            "article_images/image2.png"
+                        ],
+                        "nullable": true
+                    },
+                    "views_count": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 123
+                    },
+                    "status": {
+                        "description": "Current status of the article.",
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "published",
+                            "pulled"
+                        ],
+                        "example": "published"
+                    },
+                    "published_at": {
+                        "description": "Timestamp when the article was published.",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2023-10-27T10:00:00.000000Z",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-10-27T08:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "example": "2023-10-27T09:30:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
             "Comment": {
                 "title": "Comment",
                 "description": "Comment model",
@@ -2373,10 +3015,15 @@
                         "readOnly": true,
                         "example": 1
                     },
-                    "journal_id": {
-                        "description": "ID of the journal this comment belongs to.",
+                    "commentable_id": {
+                        "description": "ID of the resource this comment belongs to (journal or article).",
                         "type": "integer",
                         "example": 1
+                    },
+                    "commentable_type": {
+                        "description": "Type of the commentable resource (e.g., 'App\\\\Models\\\\Journal', 'App\\\\Models\\\\Article').",
+                        "type": "string",
+                        "example": "App\\\\Models\\\\Journal"
                     },
                     "comment": {
                         "type": "string",
@@ -2423,7 +3070,24 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/Comment"
-                        }
+                        },
+                        "example": [
+                            {
+                                "id": 11,
+                                "comment": "Balasan pertama.",
+                                "user_id": 2,
+                                "commentable_id": 1,
+                                "commentable_type": "App\\\\Models\\\\Journal",
+                                "parent_id": 1,
+                                "created_at": "2023-01-01T12:05:00.000000Z",
+                                "updated_at": "2023-01-01T12:05:00.000000Z",
+                                "user": {
+                                    "id": 2,
+                                    "username": "jane_doe"
+                                },
+                                "replies": []
+                            }
+                        ]
                     }
                 },
                 "type": "object"
@@ -2539,20 +3203,25 @@
             },
             "Related": {
                 "title": "Related",
-                "description": "Model representing a user's like/relation to a journal.",
+                "description": "Model representing a user's like/relation to a likable resource (Journal or Article).",
                 "properties": {
                     "id": {
                         "type": "integer",
                         "readOnly": true,
                         "example": 1
                     },
-                    "journal_id": {
-                        "description": "ID of the journal that was liked.",
+                    "likable_id": {
+                        "description": "ID of the resource that was liked (journal or article).",
                         "type": "integer",
                         "example": 1
                     },
+                    "likable_type": {
+                        "description": "Type of the likable resource (e.g., 'App\\\\Models\\\\Journal', 'App\\\\Models\\\\Article').",
+                        "type": "string",
+                        "example": "App\\\\Models\\\\Journal"
+                    },
                     "user_id": {
-                        "description": "ID of the user who liked the journal.",
+                        "description": "ID of the user who liked the resource.",
                         "type": "integer",
                         "example": 101
                     },
@@ -2732,6 +3401,10 @@
         }
     },
     "tags": [
+        {
+            "name": "Articles",
+            "description": "API Endpoints for 'Pojok Tenang' Articles"
+        },
         {
             "name": "Authentication",
             "description": "API Endpoints for User Authentication (Register, Login, Logout)"
