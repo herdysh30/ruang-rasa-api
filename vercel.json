@@ -6,14 +6,10 @@
     },
     "routes": [
         { "src": "/favicon.ico", "dest": "/public/favicon.ico" },
+        { "src": "/css/(.*)", "dest": "/public/css/$1" },
+        { "src": "/js/(.*)", "dest": "/public/js/$1" },
         { "src": "/vendor/(.*)", "dest": "/public/vendor/$1" },
         { "src": "/storage/(.*)", "dest": "/public/storage/$1" },
-        { "src": "/images/(.*)", "dest": "/public/images/$1" },
-        {
-            "src": "/comments_images/(.*)",
-            "dest": "/public/comments_images/$1"
-        },
-        { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" },
         { "src": "/(.*)", "dest": "/public/index.php" }
     ],
     "public": true,
@@ -22,7 +18,7 @@
     "env": {
         "APP_ENV": "production",
         "APP_DEBUG": "false",
-        "APP_URL": "https://yourproductionurl.com",
+        "APP_URL": "https://ruang-rasa-api.vercel.app/",
         "APP_KEY": "base64:FNr2qOWZQFxF1dtQHs6xMEWzFJT8mpIQj2msqvs3J0s=",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
