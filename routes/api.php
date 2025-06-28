@@ -9,6 +9,8 @@ use App\Http\Controllers\RepostController;
 use App\Http\Controllers\ShareController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/status', [AuthController::class, 'statusCheck']);
+
 Route::get('journals', [JournalController::class, 'index'])->middleware('optional_auth');
 Route::get('journals/{id}', [JournalController::class, 'show'])->middleware('optional_auth');
 Route::post('journals', [JournalController::class, 'store'])->middleware('optional_auth', 'throttle:post-journal');

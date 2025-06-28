@@ -23,6 +23,17 @@ class AuthController extends Controller
 {
 
     use AuthorizesRequests;
+
+    public function statusCheck()
+    {
+        return response()->json([
+            'status' => 'success',
+            'message' => 'API is running smoothly!',
+            'timestamp' => now()->toDateTimeString(), // Waktu saat ini
+            'environment' => config('app.env'), // Lingkungan (local/production)
+            'app_url' => config('app.url'), // URL aplikasi dari config
+        ], Response::HTTP_OK);
+    }
     /**
      * @OA\Post(
      * path="/register",
