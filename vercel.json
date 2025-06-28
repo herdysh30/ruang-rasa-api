@@ -9,7 +9,11 @@
         { "src": "/images/(.*)", "dest": "/public/images/$1" },
         {"src": "/comments_images/(.*)", "dest": "/public/comments_images/$1"
         },
-        { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" }
+        { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" },
+        {
+            "src": "/(.*)",
+            "dest": "/api/index.php", 
+        }
     ],
     "public": true,
     "buildCommand": "vite build",
