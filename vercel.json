@@ -28,6 +28,7 @@
         "LOG_CHANNEL": "stderr",
         "SESSION_DRIVER": "cookie",
         "DB_CONNECTION": "sqlite",
+        "DB_DATABASE":"/var/task/user/database/database.sqlite",
         "DB_FOREIGN_KEYS": "true"
     }
 }
