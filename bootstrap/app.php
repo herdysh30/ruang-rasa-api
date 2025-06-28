@@ -41,5 +41,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 'errors' => $e->errors()
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         });
+        $exceptions->shouldRenderJsonWhen(function ($request, $e) {
+            return true; 
+        });
     })
     ->create();
