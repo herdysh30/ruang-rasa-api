@@ -38,17 +38,12 @@ jobs:
         DB_DATABASE: database/database.sqlite
       run: php artisan test
 
-  deploy:
-    needs: laravel-tests
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v4
+    - name: Install Railway CLI
+      run: npm install -g railway
 
     - name: Deploy to Railway
-      uses: railwayapp/railway-action@v2
-      with:
-        command: up
+      run: railway up --no-confirm
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
 
