@@ -5,11 +5,14 @@
         "api/index.php": { "runtime": "vercel-php@0.7.3" }
     },
     "routes": [
-        { "src": "/build/(.*)", "dest": "/public/build/" },
-        { "src": "/(.*)", "dest": "/api/index.php" }
+        { "src": "/vendor/(.*)", "dest": "/public/vendor/$1" },
+        { "src": "/images/(.*)", "dest": "/public/images/$1" },
+        {"src": "/comments_images/(.*)", "dest": "/public/comments_images/$1"
+        },
+        { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" }
     ],
     "public": true,
-    "buildCommand": "vite build",
+    "buildCommand": "composer install --no-dev && php artisan optimize:clear && php artisan storage:link && php artisan l5-swagger:generate && vite build",
     "outputDirectory": "public",
     "env": {
         "APP_ENV": "production",
