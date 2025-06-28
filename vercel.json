@@ -10,7 +10,7 @@
         { "src": "/js/(.*)", "dest": "/public/js/$1" },
         { "src": "/vendor/(.*)", "dest": "/public/vendor/$1" },
         { "src": "/storage/(.*)", "dest": "/public/storage/$1" },
-        { "src": "/(.*)", "dest": "/api/index.php" }
+        { "src": "/(.*)", "dest": "/public/index.php" } 
     ],
     "public": true,
     "buildCommand": "vite build",
