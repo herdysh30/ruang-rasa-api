@@ -6,7 +6,7 @@
     },
     "routes": [
         {
-            "src": "api/(.*)",
+            "src": "/(.*)",
             "dest": "/api/index.php"
         },
         { "src": "/swagger/(.*)", "dest": "/public/swagger/$1" }
