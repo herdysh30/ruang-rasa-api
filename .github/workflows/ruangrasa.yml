@@ -38,8 +38,8 @@ jobs:
         DB_DATABASE: database/database.sqlite
       run: php artisan test
 
-    - name: Install Railway CLI
-      run: npm install -g railway
+    - name: Install Railway CLI (latest)
+      run: npm install -g @railway/cli
 
     - name: Deploy to Railway
       run: railway up --no-confirm
