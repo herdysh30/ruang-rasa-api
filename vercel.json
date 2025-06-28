@@ -12,7 +12,7 @@
         { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" }
     ],
     "public": true,
-    "buildCommand": "composer install --no-dev && php artisan optimize:clear && php artisan storage:link && php artisan l5-swagger:generate && vite build",
+    "buildCommand": "php artisan optimize:clear && php artisan storage:link && php artisan l5-swagger:generate && vite build",
     "outputDirectory": "public",
     "env": {
         "APP_ENV": "production",
