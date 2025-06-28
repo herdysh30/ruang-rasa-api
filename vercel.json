@@ -5,13 +5,16 @@
         "api/index.php": { "runtime": "vercel-php@0.7.3" }
     },
     "routes": [
+        { "src": "/favicon.ico", "dest": "/public/favicon.ico" },
         { "src": "/vendor/(.*)", "dest": "/public/vendor/$1" },
+        { "src": "/storage/(.*)", "dest": "/public/storage/$1" },
         { "src": "/images/(.*)", "dest": "/public/images/$1" },
-        {"src": "/comments_images/(.*)", "dest": "/public/comments_images/$1"
+        {
+            "src": "/comments_images/(.*)",
+            "dest": "/public/comments_images/$1"
         },
         { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" },
-        {"src": "/(.*)", "dest": "/api/index.php"
-        }
+        { "src": "/(.*)", "dest": "/public/index.php" }
     ],
     "public": true,
     "buildCommand": "vite build",
