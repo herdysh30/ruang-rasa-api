@@ -13,7 +13,6 @@
     ],
     "public": true,
     "buildCommand": "vite build",
-    "installCommand":"php artisan optimize:clear && php artisan storage:link && php artisan l5-swagger:generate",
     "outputDirectory": "public",
     "env": {
         "APP_ENV": "production",

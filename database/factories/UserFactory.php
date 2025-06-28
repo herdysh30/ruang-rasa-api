@@ -24,11 +24,15 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            // UBAH DARI 'name' menjadi 'username'
+            'username' => fake()->unique()->userName(), // <-- Gunakan fake()->userName() atau fake()->name()
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'avatar_url' => 'https://api.dicebear.com/8.x/pixel-art/svg?seed=' . fake()->unique()->word(), // Tambahkan avatar_url
+            'role' => 'user', // Default role untuk user factory
+            'username_change_count' => 0, // Default change count
         ];
     }
 
@@ -37,7 +41,7 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
         ]);
     }
