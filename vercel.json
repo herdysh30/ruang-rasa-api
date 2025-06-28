@@ -19,7 +19,7 @@
         "APP_ENV": "production",
         "APP_DEBUG": "false",
         "APP_URL": "https://ruang-rasa-api.vercel.app/",
-        "APP_KEY": "base64:FNr2qOWZQFxF1dtQHs6xMEWzFJT8mpIQj2msqvs3J0s=",
+        "APP_KEY": "base64:xdZryTs2+WQGHdvDHL3ffE0/DakE7dQVZyCHw0l3ALg=",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
         "APP_PACKAGES_CACHE": "/tmp/packages.php",
