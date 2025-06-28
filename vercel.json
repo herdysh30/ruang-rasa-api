@@ -6,9 +6,10 @@
     },
     "routes": [
         {
-            "src": "/(.*)",
+            "src": "api/(.*)",
             "dest": "/api/index.php"
-        }
+        },
+        { "src": "/swagger/(.*)", "dest": "/public/swagger/$1" }
     ],
     "public": true,
     "buildCommand": "vite build",
