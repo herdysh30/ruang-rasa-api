@@ -12,7 +12,8 @@
         { "src": "/article_images/(.*)", "dest": "/public/article_images/$1" }
     ],
     "public": true,
-    "buildCommand": "php artisan optimize:clear && php artisan storage:link && php artisan l5-swagger:generate && vite build",
+    "buildCommand": "vite build",
+    "installCommand":"php artisan optimize:clear && php artisan storage:link && php artisan l5-swagger:generate",
     "outputDirectory": "public",
     "env": {
         "APP_ENV": "production",
