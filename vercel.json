@@ -2,7 +2,7 @@
     "version": 2,
     "framework": null,
     "functions": {
-        "lambda/index.php": { "runtime": "vercel-php@0.7.3" }
+        "api/index.php": { "runtime": "vercel-php@0.7.3" }
     },
     "routes": [
         { "src": "/favicon.ico", "dest": "/public/favicon.ico" },
@@ -10,7 +10,9 @@
         { "src": "/js/(.*)", "dest": "/public/js/$1" },
         { "src": "/vendor/(.*)", "dest": "/public/vendor/$1" },
         { "src": "/storage/(.*)", "dest": "/public/storage/$1" },
-        { "src": "/(.*)", "dest": "/lambda/index.php" }
+        { "src": "/api/(.*)", "dest": "/api/index.php" },
+
+        { "src": "/(.*)", "dest": "/public/$1" }
     ],
     "public": true,
     "buildCommand": "vite build",
