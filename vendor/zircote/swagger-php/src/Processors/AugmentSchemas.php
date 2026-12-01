@@ -18,7 +18,7 @@ use OpenApi\Generator;
  */
 class AugmentSchemas
 {
-    public function __invoke(Analysis $analysis)
+    public function __invoke(Analysis $analysis): void
     {
         /** @var OA\Schema[] $schemas */
         $schemas = $analysis->getAnnotationsOfType(OA\Schema::class);
@@ -98,6 +98,8 @@ class AugmentSchemas
                 } elseif (is_array($schema->additionalProperties) && $schema->additionalProperties !== []) {
                     $schema->type = 'object';
                 } elseif (is_array($schema->patternProperties) && $schema->patternProperties !== []) {
+                    $schema->type = 'object';
+                } elseif (is_array($schema->unevaluatedProperties) && $schema->unevaluatedProperties !== []) {
                     $schema->type = 'object';
                 } elseif (is_array($schema->propertyNames) && $schema->propertyNames !== []) {
                     $schema->type = 'object';

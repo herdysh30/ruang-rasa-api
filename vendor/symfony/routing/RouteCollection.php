@@ -116,7 +116,7 @@ class RouteCollection implements \IteratorAggregate, \Countable
     {
         $visited = [];
         while (null !== $alias = $this->aliases[$name] ?? null) {
-            if (false !== $searchKey = array_search($name, $visited)) {
+            if (false !== $searchKey = array_search($name, $visited, true)) {
                 $visited[] = $name;
 
                 throw new RouteCircularReferenceException($name, \array_slice($visited, $searchKey));
@@ -228,7 +228,13 @@ class RouteCollection implements \IteratorAggregate, \Countable
         }
 
         foreach ($this->aliases as $name => $alias) {
-            $prefixedAliases[$prefix.$name] = $alias->withId($prefix.$alias->getId());
+            $targetId = $alias->getId();
+
+            if (isset($this->routes[$targetId]) || isset($this->aliases[$targetId])) {
+                $targetId = $prefix.$targetId;
+            }
+
+            $prefixedAliases[$prefix.$name] = $alias->withId($targetId);
         }
 
         $this->routes = $prefixedRoutes;

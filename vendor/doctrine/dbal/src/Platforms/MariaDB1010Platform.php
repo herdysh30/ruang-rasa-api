@@ -10,6 +10,8 @@ use function implode;
 
 /**
  * Provides the behavior, features and SQL dialect of the MariaDB 10.10 database platform.
+ *
+ * @deprecated This class will be removed once support for MariaDB 10.6 is dropped.
  */
 class MariaDB1010Platform extends MariaDB1060Platform
 {
@@ -18,6 +20,7 @@ class MariaDB1010Platform extends MariaDB1060Platform
         return AbstractPlatform::createSelectSQLBuilder();
     }
 
+    /** @internal The method should be only used from within the {@see MySQLSchemaManager} class hierarchy. */
     public function fetchTableOptionsByTable(bool $includeTableName): string
     {
         // MariaDB-10.10.1 added FULL_COLLATION_NAME to the information_schema.COLLATION_CHARACTER_SET_APPLICABILITY.

@@ -269,7 +269,7 @@ class Parameter extends AbstractAnnotation
     /**
      * @inheritdoc
      */
-    public function validate(array $stack = [], array $skip = [], string $ref = '', $context = null): bool
+    public function validate(array $stack = [], array $skip = [], string $ref = '', ?object $context = null): bool
     {
         if (in_array($this, $skip, true)) {
             return true;
@@ -289,11 +289,9 @@ class Parameter extends AbstractAnnotation
         return $valid;
     }
 
-    /**
-     * @inheritdoc
-     */
-    public function identity(): string
+    #[\Override]
+    public function identity(?array $properties = []): string
     {
-        return parent::_identity(['name', 'in']);
+        return parent::identity(['name', 'in']);
     }
 }

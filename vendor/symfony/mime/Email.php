@@ -478,10 +478,11 @@ class Email extends Message
                 preg_match_all('/'.$regex.'/i', $html, $tmpMatches);
                 $names = array_merge($names, $tmpMatches[2], $tmpMatches[3]);
             }
-            $names = array_filter(array_unique($names));
+            $names = array_filter(array_unique($names), 'strlen');
         }
 
         $otherParts = $relatedParts = [];
+        $cidReplacements = [];
         foreach ($this->attachments as $part) {
             foreach ($names as $name) {
                 if ($name !== $part->getName() && (!$part->hasContentId() || $name !== $part->getContentId())) {
@@ -491,16 +492,19 @@ class Email extends Message
                     continue 2;
                 }
 
-                if ($name !== $part->getContentId()) {
-                    $html = str_replace('cid:'.$name, 'cid:'.$part->getContentId(), $html, $count);
-                }
+                $cidReplacements['cid:'.$name] = 'cid:'.$part->getContentId();
                 $relatedParts[$name] = $part;
-                $part->setName($part->getContentId())->asInline();
+                $part->setName($part->getName() ?? $part->getContentId())->asInline();
 
                 continue 2;
             }
 
             $otherParts[] = $part;
+        }
+        if ($cidReplacements) {
+            // all references are replaced at once as strtr() matches the longest name first and
+            // never replaces inside already substituted text, unlike successive str_replace() calls
+            $html = strtr($html, $cidReplacements);
         }
         if (null !== $htmlPart) {
             $htmlPart = new TextPart($html, $this->htmlCharset, 'html');
@@ -569,6 +573,10 @@ class Email extends Message
      */
     public function __unserialize(array $data): void
     {
+        if (!\is_string($data[1] ?? '') || !\is_string($data[3] ?? '')) {
+            throw new \BadMethodCallException('Cannot unserialize '.self::class);
+        }
+
         [$this->text, $this->textCharset, $this->html, $this->htmlCharset, $this->attachments, $parentData] = $data;
 
         parent::__unserialize($parentData);

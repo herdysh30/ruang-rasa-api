@@ -8,6 +8,7 @@ import {
   UPDATE_REQUEST_CONTENT_TYPE,
   UPDATE_SERVER_VARIABLE_VALUE,
   UPDATE_RESPONSE_CONTENT_TYPE,
+  UPDATE_RESPONSE_CODE_CONTENT_TYPE,
   SET_REQUEST_BODY_VALIDATE_ERROR,
   CLEAR_REQUEST_BODY_VALIDATE_ERROR,
   CLEAR_REQUEST_BODY_VALUE, UPDATE_REQUEST_BODY_VALUE_RETAIN_FLAG,
@@ -29,15 +30,13 @@ export default {
       // context: user switch from application/json to application/x-www-form-urlencoded
       currentVal = Map()
     }
-    let newVal
+    let newVal = currentVal
     const [...valueKeys] = value.keys()
     valueKeys.forEach((valueKey) => {
       let valueKeyVal = value.getIn([valueKey])
-      if (!currentVal.has(valueKey)) {
-        newVal = currentVal.setIn([valueKey, "value"], valueKeyVal)
-      } else if (!Map.isMap(valueKeyVal)) {
-        // context: user input will be received as String
-        newVal = currentVal.setIn([valueKey, "value"], valueKeyVal)
+      // there is no previous value for this key or the new value is received from user input as a string
+      if (!newVal.has(valueKey) || !Map.isMap(valueKeyVal)) {
+        newVal = newVal.setIn([valueKey, "value"], valueKeyVal)
       }
     })
     return state.setIn(["requestData", path, method, "bodyValue"], newVal)
@@ -60,6 +59,9 @@ export default {
   },
   [UPDATE_RESPONSE_CONTENT_TYPE]: (state, { payload: { value, path, method } } ) =>{
     return state.setIn( [ "requestData", path, method, "responseContentType" ], value)
+  },
+  [UPDATE_RESPONSE_CODE_CONTENT_TYPE]: (state, { payload: { value, path, method, code } } ) =>{
+    return state.setIn( [ "requestData", path, method, "responseCodeContentType", code ], value)
   },
   [UPDATE_SERVER_VARIABLE_VALUE]: (state, { payload: { server, namespace, key, val } } ) =>{
     const path = namespace ? [ namespace, "serverVariableValues", server, key ] : [ "serverVariableValues", server, key ]

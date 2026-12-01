@@ -4,23 +4,31 @@ declare(strict_types=1);
 
 namespace Doctrine\DBAL\Schema;
 
+use Doctrine\DBAL\Types\TypeProvider;
+
 /**
  * Configuration for a Schema.
  */
 class SchemaConfig
 {
+    private ?TypeProvider $typeProvider = null;
+
+    /** @var positive-int */
     protected int $maxIdentifierLength = 63;
 
+    /** @var ?non-empty-string */
     protected ?string $name = null;
 
     /** @var array<string, mixed> */
     protected array $defaultTableOptions = [];
 
+    /** @param positive-int $length */
     public function setMaxIdentifierLength(int $length): void
     {
         $this->maxIdentifierLength = $length;
     }
 
+    /** @return positive-int */
     public function getMaxIdentifierLength(): int
     {
         return $this->maxIdentifierLength;
@@ -28,6 +36,8 @@ class SchemaConfig
 
     /**
      * Gets the default namespace of schema objects.
+     *
+     * @return ?non-empty-string
      */
     public function getName(): ?string
     {
@@ -36,6 +46,8 @@ class SchemaConfig
 
     /**
      * Sets the default namespace name of schema objects.
+     *
+     * @param ?non-empty-string $name
      */
     public function setName(?string $name): void
     {
@@ -57,5 +69,28 @@ class SchemaConfig
     public function setDefaultTableOptions(array $defaultTableOptions): void
     {
         $this->defaultTableOptions = $defaultTableOptions;
+    }
+
+    /**
+     * @internal This method is necessary for ensuring backward compatibility
+     * for the deprecated {@see Column::getType()} method.
+     */
+    public function getTypeProvider(): ?TypeProvider
+    {
+        return $this->typeProvider;
+    }
+
+    /**
+     * @internal This method is necessary for ensuring backward compatibility
+     * for the deprecated {@see Column::getType()} method.
+     */
+    public function setTypeProvider(TypeProvider $typeProvider): void
+    {
+        $this->typeProvider = $typeProvider;
+    }
+
+    public function toTableConfiguration(): TableConfiguration
+    {
+        return new TableConfiguration($this->maxIdentifierLength);
     }
 }

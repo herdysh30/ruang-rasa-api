@@ -22,6 +22,8 @@ use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Query;
 
+use function str_contains;
+
 /** @internal */
 final class ExceptionConverter implements ExceptionConverterInterface
 {
@@ -31,8 +33,18 @@ final class ExceptionConverter implements ExceptionConverterInterface
      */
     public function convert(Exception $exception, ?Query $query): DriverException
     {
+        if (
+            $exception->getCode() === 1524
+            && str_contains($exception->getMessage(), 'Plugin \'mysql_native_password\' is not loaded')
+        ) {
+            // Workaround for MySQL 8.4 if we request an unknown user.
+            // https://bugs.mysql.com/bug.php?id=114876
+            return new ConnectionException($exception, $query);
+        }
+
         return match ($exception->getCode()) {
             1008 => new DatabaseDoesNotExist($exception, $query),
+            1020,
             1213 => new DeadlockException($exception, $query),
             1205 => new LockWaitTimeoutException($exception, $query),
             1050 => new TableExistsException($exception, $query),
@@ -42,7 +54,8 @@ final class ExceptionConverter implements ExceptionConverterInterface
             1217,
             1451,
             1452,
-            1701 => new ForeignKeyConstraintViolationException($exception, $query),
+            1701,
+            4271 => new ForeignKeyConstraintViolationException($exception, $query),
             1062,
             1557,
             1569,

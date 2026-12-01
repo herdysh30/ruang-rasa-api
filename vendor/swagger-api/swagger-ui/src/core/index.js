@@ -6,6 +6,7 @@ import System from "./system"
 import BasePreset from "./presets/base"
 import ApisPreset from "./presets/apis"
 // plugins
+import AccessibilityPlugin from "./plugins/accessibility"
 import AuthPlugin from "./plugins/auth/"
 import ConfigsPlugin from "./plugins/configs"
 import DeepLinkingPlugin from "./plugins/deep-linking"
@@ -15,6 +16,8 @@ import IconsPlugin from "./plugins/icons"
 import JSONSchema5Plugin from "./plugins/json-schema-5"
 import JSONSchema202012Plugin from "./plugins/json-schema-2020-12"
 import JSONSchema202012SamplesPlugin from "./plugins/json-schema-2020-12-samples"
+import JSONSchemaDocumentPlugin from "./plugins/json-schema-document"
+import JSONSchemaUnifiedPlugin from "./plugins/json-schema-unified"
 import LayoutPlugin from "./plugins/layout"
 import LogsPlugin from "./plugins/logs"
 import OpenAPI30Plugin from "./plugins/oas3"
@@ -144,6 +147,7 @@ SwaggerUI.presets = {
 }
 
 SwaggerUI.plugins = {
+  Accessibility: AccessibilityPlugin,
   Auth: AuthPlugin,
   Configs: ConfigsPlugin,
   DeepLining: DeepLinkingPlugin,
@@ -154,6 +158,8 @@ SwaggerUI.plugins = {
   JSONSchema5Samples: JSONSchema5SamplesPlugin,
   JSONSchema202012: JSONSchema202012Plugin,
   JSONSchema202012Samples: JSONSchema202012SamplesPlugin,
+  JSONSchemaDocument: JSONSchemaDocumentPlugin,
+  JSONSchemaUnified: JSONSchemaUnifiedPlugin,
   Layout: LayoutPlugin,
   Logs: LogsPlugin,
   OpenAPI30: OpenAPI30Plugin,
